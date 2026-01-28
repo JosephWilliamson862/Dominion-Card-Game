@@ -18,7 +18,6 @@ import edu.brandeis.cosi103a.groupk.features.cards.automation.Module;
 import edu.brandeis.cosi103a.groupk.features.cards.cryptocurrency.Bitcoin;
 import edu.brandeis.cosi103a.groupk.features.cards.cryptocurrency.Dogecoin;
 import edu.brandeis.cosi103a.groupk.features.cards.cryptocurrency.Ethereum;
-import edu.brandeis.cosi103a.groupk.features.phases.BuyPhase;
 
 /**
  * Unit tests for BuyPhase class.

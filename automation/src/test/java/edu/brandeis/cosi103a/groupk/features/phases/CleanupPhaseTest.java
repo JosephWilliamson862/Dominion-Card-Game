@@ -13,7 +13,6 @@ import edu.brandeis.cosi103a.groupk.core.Deck;
 import edu.brandeis.cosi103a.groupk.core.Player;
 import edu.brandeis.cosi103a.groupk.features.cards.automation.Method;
 import edu.brandeis.cosi103a.groupk.features.cards.cryptocurrency.Bitcoin;
-import edu.brandeis.cosi103a.groupk.features.phases.CleanupPhase;
 
 /**
  * Unit tests for CleanupPhase class.

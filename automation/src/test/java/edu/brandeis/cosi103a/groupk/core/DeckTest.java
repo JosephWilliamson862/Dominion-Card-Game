@@ -8,8 +8,6 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 
-import edu.brandeis.cosi103a.groupk.core.Card;
-import edu.brandeis.cosi103a.groupk.core.Deck;
 import edu.brandeis.cosi103a.groupk.features.cards.automation.Method;
 import edu.brandeis.cosi103a.groupk.features.cards.cryptocurrency.Bitcoin;
 

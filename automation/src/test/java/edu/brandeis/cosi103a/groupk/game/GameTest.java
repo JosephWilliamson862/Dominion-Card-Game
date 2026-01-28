@@ -10,7 +10,6 @@ import edu.brandeis.cosi103a.groupk.core.Player;
 import edu.brandeis.cosi103a.groupk.core.Supply;
 import edu.brandeis.cosi103a.groupk.features.cards.automation.Method;
 import edu.brandeis.cosi103a.groupk.features.cards.cryptocurrency.Bitcoin;
-import edu.brandeis.cosi103a.groupk.game.Game;
 
 /**
  * Unit tests for Game class.
