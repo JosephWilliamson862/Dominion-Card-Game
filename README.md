@@ -1,4 +1,5 @@
 # group-k
 
-Shiqi Min (call me Min)
-shiqimin@brandeis.edu
+Shiqi Min (call me Min) - shiqimin@brandeis.edu
+Alicia Wexler - aliciawexler@brandeis.edu
+Japheth (japhy) Theobald - japhy@brandeis.edu
