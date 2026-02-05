@@ -16,9 +16,9 @@ import java.util.List;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for {@link ATGEngine}.
+ * Unit tests for {@link Engine}.
  */
-public class ATGEngineTest {
+public class EngineTest {
 
     /**
      * Dummy player that always returns the first option.
@@ -116,7 +116,7 @@ public class ATGEngineTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void constructorRejectsNull() {
-        new ATGEngine(null);
+        new Engine(null);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -125,14 +125,14 @@ public class ATGEngineTest {
         for (int i = 0; i < 5; i++) {
             five.add(new FirstOptionPlayer("P" + i));
         }
-        new ATGEngine(five);
+        new Engine(five);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void constructorRejectsFewerThanTwoPlayers() {
         List<Player> one = new ArrayList<>();
         one.add(new FirstOptionPlayer("Only"));
-        new ATGEngine(one);
+        new Engine(one);
     }
 
     @Test
@@ -140,7 +140,7 @@ public class ATGEngineTest {
         List<Player> players = new ArrayList<>();
         players.add(new BuyingDummyPlayer("A"));
         players.add(new BuyingDummyPlayer("B"));
-        ATGEngine engine = new ATGEngine(players);
+        Engine engine = new Engine(players);
         GameResult result = engine.play();
         assertNotNull(result);
         assertNotNull(result.playerResults());
@@ -156,7 +156,7 @@ public class ATGEngineTest {
         List<Player> players = new ArrayList<>();
         players.add(new FirstOptionPlayer("P1"));
         players.add(new FirstOptionPlayer("P2"));
-        ATGEngine engine = new ATGEngine(players);
+        Engine engine = new Engine(players);
         GameResult result = engine.play();
         assertNotNull(result);
         assertEquals(2, result.playerResults().size());
@@ -168,7 +168,7 @@ public class ATGEngineTest {
         List<Player> players = new ArrayList<>();
         players.add(new InvalidDecisionPlayer());
         players.add(new EndPhasePlayer("B"));
-        ATGEngine engine = new ATGEngine(players);
+        Engine engine = new Engine(players);
         engine.play();
     }
 
@@ -177,7 +177,7 @@ public class ATGEngineTest {
         List<Player> players = new ArrayList<>();
         players.add(new NullDecisionPlayer());
         players.add(new EndPhasePlayer("B"));
-        ATGEngine engine = new ATGEngine(players);
+        Engine engine = new Engine(players);
         engine.play();
     }
 
@@ -186,7 +186,7 @@ public class ATGEngineTest {
         List<Player> players = new ArrayList<>();
         players.add(new ThrowingPlayer());
         players.add(new EndPhasePlayer("B"));
-        ATGEngine engine = new ATGEngine(players);
+        Engine engine = new Engine(players);
         engine.play();
     }
 
@@ -195,7 +195,7 @@ public class ATGEngineTest {
         List<Player> players = new ArrayList<>();
         players.add(new BuyingDummyPlayer("A"));
         players.add(new BuyingDummyPlayer("B"));
-        ATGEngine engine = new ATGEngine(players);
+        Engine engine = new Engine(players);
         GameResult result = engine.play();
         List<PlayerResult> list = result.playerResults();
         for (int i = 1; i < list.size(); i++) {

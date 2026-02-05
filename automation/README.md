@@ -10,7 +10,7 @@ Source and tests follow the same package layout under `edu.brandeis.cosi103a.gro
 automation/
 ├── src/main/java/.../groupk/
 │   ├── engine/          # Game engine (implements ATG API Engine)
-│   │   └── ATGEngine.java
+│   │   └── Engine.java
 │   ├── player/          # Player implementations (console, big money)
 │   │   ├── ConsolePlayer.java
 │   │   └── BigMoneyPlayer.java
@@ -19,13 +19,13 @@ automation/
 │
 └── src/test/java/.../groupk/
     ├── engine/          # Engine tests + test doubles
-    │   ├── ATGEngineTest.java
+    │   ├── EngineTest.java
     │   └── testutils/BuyingDummyPlayer.java
     ├── player/          # ConsolePlayerTest, BigMoneyPlayerTest
     └── harness/         # GameHarnessTest
 ```
 
-- **engine** – Implements the game loop and rules; use `ATGEngine` with a list of `Player`s.
+- **engine** – Implements the game loop and rules; use `Engine` with a list of `Player`s.
 - **player** – Human (console) and automated (Big Money) players; add new strategies here.
 - **harness** – Runs a full game; run `GameHarness` to play (e.g. `mvn exec:java` with main class set to the harness).
 
@@ -65,8 +65,8 @@ This project is built and run with **JDK 24**. The `pom.xml` sets `maven.compile
 
 ```java
 List<Player> players = List.of(new MyPlayer("A"), new MyPlayer("B"));
-Engine engine = new ATGEngine(players);
+Engine engine = new Engine(players);
 GameResult result = engine.play();
 ```
 
-See `edu.brandeis.cosi103a.groupk.engine.ATGEngine` and the [ATG API 1.5.2 Javadoc](https://atgapi.blob.core.windows.net/$web/1.5.2/index.html).
+See `edu.brandeis.cosi103a.groupk.engine.Engine` and the [ATG API 1.5.2 Javadoc](https://atgapi.blob.core.windows.net/$web/1.5.2/index.html).

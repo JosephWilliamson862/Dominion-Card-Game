@@ -14,7 +14,6 @@ import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
 import edu.brandeis.cosi.atg.decisions.GainCardDecision;
 import edu.brandeis.cosi.atg.decisions.PlayCardDecision;
 import edu.brandeis.cosi.atg.decisions.TrashCardDecision;
-import edu.brandeis.cosi.atg.engine.Engine;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.CardStacks;
@@ -33,11 +32,11 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Implementation of the ATG API {@link Engine} interface.
+ * Implementation of the ATG API {@link edu.brandeis.cosi.atg.engine.Engine} interface.
  * Runs a full game of Automation: The Game with ACTION, MONEY, BUY, CLEANUP, and GAIN phases.
- * Usage: {@code new ATGEngine(players).play(); }
+ * Usage: {@code new Engine(players).play(); }
  */
-public final class ATGEngine implements Engine {
+public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
 
     /** Maximum number of full turns (one per player per iteration) before forcing game end. */
     private static final int MAX_TURNS = 1000;
@@ -68,7 +67,7 @@ public final class ATGEngine implements Engine {
      * @param players list of 2 to 4 players (API requires at most 4)
      * @throws IllegalArgumentException if players is null, size &gt; 4, or size &lt; 2
      */
-    public ATGEngine(List<Player> players) {
+    public Engine(List<Player> players) {
         if (players == null) {
             throw new IllegalArgumentException("players must not be null");
         }

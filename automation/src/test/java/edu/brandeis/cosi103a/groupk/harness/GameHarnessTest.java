@@ -1,6 +1,6 @@
 package edu.brandeis.cosi103a.groupk.harness;
 
-import edu.brandeis.cosi103a.groupk.engine.ATGEngine;
+import edu.brandeis.cosi103a.groupk.engine.Engine;
 import edu.brandeis.cosi103a.groupk.engine.testutils.BuyingDummyPlayer;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi.atg.player.Player;
@@ -24,7 +24,7 @@ public class GameHarnessTest {
         List<Player> players = new ArrayList<>();
         players.add(new BuyingDummyPlayer("A"));
         players.add(new BuyingDummyPlayer("B"));
-        ATGEngine engine = new ATGEngine(players);
+        Engine engine = new Engine(players);
         GameResult result = engine.play();
         assertNotNull(result);
         assertNotNull(result.playerResults());
