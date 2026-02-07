@@ -1,10 +1,15 @@
 package edu.brandeis.cosi103a.groupk.player;
 
 import com.google.common.collect.ImmutableList;
+
+import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.decisions.Decision;
+import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.io.Reader;
 
@@ -53,6 +58,9 @@ public final class ConsolePlayer implements Player {
         try {
             output.append("\n=== " + state.phase().toString() + " Phase ===\n");
             output.append("\n=== Your Hand: " + state.currentPlayerHand().getAllCards().toString() + " ===\n");
+            List<Card> allCards = new ArrayList<>();
+            int score = state.currentPlayerScorePile().getScore();
+            output.append("=== Your Score Pile: " + score + " ===\n");
             output.append("Available options:\n");
             for (int i = 0; i < options.size(); i++) {
                 output.append((i + 1) + ". " + options.get(i).toString() + "\n");
@@ -69,19 +77,15 @@ public final class ConsolePlayer implements Player {
             try {
                 choice = Integer.parseInt(sb.toString().trim());
             } catch (NumberFormatException e) {
-                output.append("Invalid input. Defaulting to last option.\n");
-                return options.get(options.size() - 1);
+                throw new PlayerViolationException("Invalid input: " + sb.toString());
             }
             if (choice < 1 || choice > options.size()) {
-                output.append("Choice out of range. Defaulting to last option.\n");
-                return options.get(options.size() - 1);
+                throw new PlayerViolationException("Choice out of range: " + choice);
             }
             return options.get(choice - 1);
         } catch (Exception e) {
-            try {
-                output.append("Error reading input. Defaulting to last option.\n");
-            } catch (Exception ignored) {}
-            return options.get(options.size() - 1);
+            System.err.println("Error reading input: " + e.getMessage());
+            return options.get(options.size() - 1); // default to last option (e.g. EndPhase) on error
         }
     }
 }

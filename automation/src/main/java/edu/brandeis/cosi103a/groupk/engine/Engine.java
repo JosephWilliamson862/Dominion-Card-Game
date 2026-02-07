@@ -384,10 +384,10 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
         try {
             decision = players.get(currentPlayerIndex).makeDecision(state, options);
         } catch (Exception e) {
-            throw new PlayerViolationException("Player threw from makeDecision", e);
+            throw new PlayerViolationException("Player threw from makeDecision: forfeits game.", e);
         }
         if (decision == null) {
-            throw new PlayerViolationException("Player returned null");
+            throw new PlayerViolationException("Player returned null: forfeits game.");
         }
         for (Decision opt : options) {
             if (opt == decision) {
@@ -417,4 +417,18 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
         results.sort((a, b) -> Integer.compare(b.score(), a.score()));
         return new GameResult(ImmutableList.copyOf(results));
     }
+
+    public int getScore(int playerIndex) {
+        List<Card> allCards = new ArrayList<>();
+        allCards.addAll(decks.get(playerIndex));
+        allCards.addAll(hands.get(playerIndex));
+        allCards.addAll(discards.get(playerIndex));
+        int score = 0;
+        for (Card c : allCards) {
+            score += c.type().value();
+        }
+        return score;
+    }
+
+
 }

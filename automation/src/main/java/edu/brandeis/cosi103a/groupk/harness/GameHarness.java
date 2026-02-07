@@ -39,7 +39,6 @@ public final class GameHarness {
                 players.add(new ConsolePlayer(name, new java.io.InputStreamReader(System.in), System.out));
             }
         }
-        scanner.close();
         Engine engine = new Engine(players);
         try {
             GameResult result = engine.play();
