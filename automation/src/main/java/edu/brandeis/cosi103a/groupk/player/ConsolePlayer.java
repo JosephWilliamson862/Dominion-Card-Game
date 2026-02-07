@@ -49,6 +49,39 @@ public final class ConsolePlayer implements Player {
         }
         // Stub: return last option (typically EndPhase) so harness runs with skeleton players.
         // TODO Story 2: prompt user via output, read choice via input, return chosen decision.
-        return options.get(options.size() - 1);
+        // Announce phase
+        try {
+            output.append("\n=== " + state.phase().toString() + " Phase ===\n");
+            output.append("\n=== Your Hand: " + state.currentPlayerHand().getAllCards().toString() + " ===\n");
+            output.append("Available options:\n");
+            for (int i = 0; i < options.size(); i++) {
+                output.append((i + 1) + ". " + options.get(i).toString() + "\n");
+            }
+            output.append("Enter the number of your choice: ");
+            // Read input
+            StringBuilder sb = new StringBuilder();
+            int ch;
+            while ((ch = input.read()) != -1) {
+                if (ch == '\n' || ch == '\r') break;
+                sb.append((char) ch);
+            }
+            int choice = -1;
+            try {
+                choice = Integer.parseInt(sb.toString().trim());
+            } catch (NumberFormatException e) {
+                output.append("Invalid input. Defaulting to last option.\n");
+                return options.get(options.size() - 1);
+            }
+            if (choice < 1 || choice > options.size()) {
+                output.append("Choice out of range. Defaulting to last option.\n");
+                return options.get(options.size() - 1);
+            }
+            return options.get(choice - 1);
+        } catch (Exception e) {
+            try {
+                output.append("Error reading input. Defaulting to last option.\n");
+            } catch (Exception ignored) {}
+            return options.get(options.size() - 1);
+        }
     }
 }
