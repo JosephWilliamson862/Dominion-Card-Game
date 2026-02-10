@@ -1,5 +1,4 @@
 package edu.brandeis.cosi103a.groupk.harness;
-
 import edu.brandeis.cosi103a.groupk.engine.Engine;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi103a.groupk.player.BigMoneyPlayer;
@@ -9,6 +8,7 @@ import edu.brandeis.cosi.atg.state.PlayerResult;
 import edu.brandeis.cosi103a.groupk.player.ConsolePlayer;
 
 import java.io.InputStreamReader;
+import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,11 +25,11 @@ public final class GameHarness {
         // TODO Story 4: Instantiate Engine and Player implementations from engine and player
         // packages; get user input for configuration (e.g. number and types of players); run
         // game; print events and report results.
-        List<String> configs = new List<>();
+        List<String> configs = new ArrayList<>();
         Scanner console = new Scanner(System.in);
 
         //List of strings of player types
-        String[] order = {"first", "second", "third", "fourth"}
+        String[] order = {"first", "second", "third", "fourth"};
         int numPlayers = manyPlayers(console);
         for(int i=0;i<numPlayers;i++){
             configs.add(getPlayer(console, order[i]));
@@ -53,21 +53,28 @@ public final class GameHarness {
     private static List<Player> initializePlayers(List<String> types){
         List<Player> players = new ArrayList<>();
         int counter = 1;
-
         for(String type:types){
             String name = type + " "+ counter++;
-            if(type.equals)
-        }
+            if(type.equals("human")){
+                players.add(new ConsolePlayer(name, new InputStreamReader(System.in), System.out));
+            }else if(type.equals("robot")){
+                players.add(new BigMoneyPlayer(name));
+            }else{
+                throw new IllegalArgumentException("Player type must be either \"human\" or \"robot\".");
+            }
+        }if(players.size()>4||players.size()<2){
+            throw new IllegalArgumentException("Number of players should be no less than 2 and no more than 4.");
+        }return players;
     }
     
     /**
      * This method asks the user how many players they'd like until the number is 2-4 inclusive, then returns it
      */
     private static int manyPlayers(Scanner console){
-        System.out.println("How many players?")
+        System.out.println("How many players?");
         int numPlayers = console.nextInt();
         if(numPlayers>4 || numPlayers<2){
-            System.out.println("Number of players should be no less than 2 and no more than 4.")
+            System.out.println("Number of players should be no less than 2 and no more than 4.");
             manyPlayers(console);
         }return numPlayers;
     }
@@ -80,12 +87,13 @@ public final class GameHarness {
         System.out.println("Would you like the "+ firstOrSecond + " player to be human(h) or robot(r)?");
         String firstPlayer = console.next();
         if(firstPlayer.equalsIgnoreCase("h")){
-            configs.add("human");
+            return "human";
         }else if(firstPlayer.equalsIgnoreCase("r")){
-            configs.add("robot");
+            return "robot";
         }else{
-            System.out.println("Please respond with either \"h\" for a human player or \"r\" for a robot.")
-            getFirstPlayer(console, false);
+            System.out.println("Please respond with either \"h\" for a human player or \"r\" for a robot.");
+            getPlayer(console, firstOrSecond);
+            return null;
         }
     }
 
