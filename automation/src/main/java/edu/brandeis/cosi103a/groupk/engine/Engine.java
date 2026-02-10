@@ -271,7 +271,9 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
             if (hand.isEmpty()) break;
             ImmutableList.Builder<Decision> options = ImmutableList.builder();
             for (Card c : hand) {
-                options.add(new PlayCardDecision(c));
+                if (c.type().category() == Card.Type.Category.MONEY) { // only add money cards
+                    options.add(new PlayCardDecision(c));
+                }
             }
             options.add(new EndPhaseDecision(GameState.TurnPhase.MONEY));
             ImmutableList<Decision> opts = options.build();
@@ -400,14 +402,8 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
     private GameResult buildGameResult() {
         List<PlayerResult> results = new ArrayList<>();
         for (int p = 0; p < numPlayers; p++) {
-            List<Card> allCards = new ArrayList<>();
-            allCards.addAll(decks.get(p));
-            allCards.addAll(hands.get(p));
-            allCards.addAll(discards.get(p));
-            int score = 0;
-            for (Card c : allCards) {
-                score += c.type().value();
-            }
+            List<Card> allCards = getAllCards(p);
+            int score = getScore(p);
             results.add(new PlayerResult(
                 players.get(p).getName(),
                 score,
@@ -418,16 +414,23 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
         return new GameResult(ImmutableList.copyOf(results));
     }
 
-    public int getScore(int playerIndex) {
+    private int getScore(int playerIndex) {
+        List<Card> allCards = getAllCards(playerIndex);
+        int score = 0;
+        for (Card c : allCards) {
+            if (c.type().category() == Card.Type.Category.VICTORY) { // making sure to only count victory cards
+                score += c.type().value();
+            }
+        }
+        return score;
+    }
+
+    private List<Card> getAllCards(int playerIndex) {
         List<Card> allCards = new ArrayList<>();
         allCards.addAll(decks.get(playerIndex));
         allCards.addAll(hands.get(playerIndex));
         allCards.addAll(discards.get(playerIndex));
-        int score = 0;
-        for (Card c : allCards) {
-            score += c.type().value();
-        }
-        return score;
+        return allCards;
     }
 
 

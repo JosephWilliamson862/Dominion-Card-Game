@@ -8,8 +8,6 @@ import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.io.Reader;
 
@@ -57,13 +55,14 @@ public final class ConsolePlayer implements Player {
         // Announce phase
         try {
             output.append("\n=== " + state.phase().toString() + " Phase ===\n");
-            output.append("\n=== Your Hand: " + state.currentPlayerHand().getAllCards().toString() + " ===\n");
-            List<Card> allCards = new ArrayList<>();
-            int score = state.currentPlayerScorePile().getScore();
-            output.append("=== Your Score Pile: " + score + " ===\n");
+            output.append("\n=== Your Hand: ===\n");
+            for (Card c : state.currentPlayerHand().getAllCards()) {
+                output.append(c.description() + "\n");
+            }
+            // output.append("=== Your Score Pile: " + score + " ===\n");
             output.append("Available options:\n");
             for (int i = 0; i < options.size(); i++) {
-                output.append((i + 1) + ". " + options.get(i).toString() + "\n");
+                output.append((i + 1) + ". " + options.get(i).getDescription() + "\n");
             }
             output.append("Enter the number of your choice: ");
             // Read input

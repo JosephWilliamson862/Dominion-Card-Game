@@ -36,6 +36,9 @@ public final class GameHarness {
             if (choice == 1) {
                 players.add(new BigMoneyPlayer(name));
             } else {
+                if (choice != 0) {
+                    System.out.println("Invalid choice, defaulting to ConsolePlayer.");
+                }
                 players.add(new ConsolePlayer(name, new java.io.InputStreamReader(System.in), System.out));
             }
         }
@@ -46,5 +49,6 @@ public final class GameHarness {
         } catch (Exception e) {
             System.err.println("Game error: " + e.getMessage());
         }
+        scanner.close();
     }
 }
