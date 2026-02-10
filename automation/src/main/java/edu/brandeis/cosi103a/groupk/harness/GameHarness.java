@@ -35,9 +35,17 @@ public final class GameHarness {
             configs.add(getPlayer(console, order[i]));
         }
 
-        initializePlayers(configs);
-
-        List<Player> players = new ArrayList<>();
+        List<Player> players = initializePlayers(configs);
+        try {
+            GameResult result = runGame(players);
+            if(result!=null){
+                displayResults(result);
+            }
+        }catch(IllegalArgumentException e){
+            System.err.println("Game error: " + e.getMessage());
+        }
+        
+        /*List<Player> players = new ArrayList<>();
         players.add(new BigMoneyPlayer("A"));
         players.add(new BigMoneyPlayer("B"));
         Engine engine = new Engine(players);
@@ -46,10 +54,43 @@ public final class GameHarness {
             System.out.println("Game finished. Results: " + result.playerResults());
         } catch (Exception e) {
             System.err.println("Game error: " + e.getMessage());
+        }*/
+    }
+    /**
+     * This method displays the results of the game in a nice format, showing the rank, name, and score of each player. The results are sorted by score descending 
+     * automatically by the Engine.
+     * @param result the GameResult object containing the results of the game, including player names and scores
+     */
+    private static void displayResults(GameResult result){
+        System.out.println("\n=== GAME OVER ===");
+        // The Engine sorts results by score descending automatically
+        int rank = 1;
+        for (PlayerResult pr : result.playerResults()) {
+            System.out.printf("%d. %s - Score: %d%n", rank++, pr.toString());
         }
     }
-
-
+    /**
+     * This method runs a game with the given list of players and returns the GameResult object containing the results of the game. It also catches any 
+     * PlayerViolationException thrown by the Engine and prints an error message to the console,
+     * @param players the players playing in the game, which should be initialized before calling this method
+     * @return the GameResult object containing the results of the game, or null if a PlayerViolationException was thrown
+     */
+    private static GameResult runGame(List<Player> players){
+        try {
+            System.out.println("Starting game with players: " + players.size() + " players.");
+            Engine engine = new Engine(players);
+            return engine.play();
+        } catch (PlayerViolationException e) {
+            System.err.println("Game error: " + e.getMessage());
+            return null;
+        }
+    }
+    /**
+     * This method, given a string of "human" or "robot", initializes a Player object of the appropriate type and adds it to a list of players, which is returned at 
+     * the end. It also checks that the number of players is between 2 and 4 inclusive, throwing an IllegalArgumentException if not.
+     * @param types the string of "human" or "robot" indicating the type of player to initialize, which should be initialized before calling this method
+     * @return the list of players initialized based on the input string, which should be used to run the game
+     */
     private static List<Player> initializePlayers(List<String> types){
         List<Player> players = new ArrayList<>();
         int counter = 1;
@@ -66,9 +107,11 @@ public final class GameHarness {
             throw new IllegalArgumentException("Number of players should be no less than 2 and no more than 4.");
         }return players;
     }
-    
+
     /**
      * This method asks the user how many players they'd like until the number is 2-4 inclusive, then returns it
+     * @param console scanner object for i/o
+     * @return number of players
      */
     private static int manyPlayers(Scanner console){
         System.out.println("How many players?");
