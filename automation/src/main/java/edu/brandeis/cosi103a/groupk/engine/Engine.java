@@ -271,7 +271,9 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
             if (hand.isEmpty()) break;
             ImmutableList.Builder<Decision> options = ImmutableList.builder();
             for (Card c : hand) {
-                options.add(new PlayCardDecision(c));
+                if (c.type().category() == Card.Type.Category.MONEY) { // only add money cards
+                    options.add(new PlayCardDecision(c));
+                }
             }
             options.add(new EndPhaseDecision(GameState.TurnPhase.MONEY));
             ImmutableList<Decision> opts = options.build();
@@ -384,10 +386,10 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
         try {
             decision = players.get(currentPlayerIndex).makeDecision(state, options);
         } catch (Exception e) {
-            throw new PlayerViolationException("Player threw from makeDecision", e);
+            throw new PlayerViolationException("Player threw from makeDecision: forfeits game.", e);
         }
         if (decision == null) {
-            throw new PlayerViolationException("Player returned null");
+            throw new PlayerViolationException("Player returned null: forfeits game.");
         }
         for (Decision opt : options) {
             if (opt == decision) {
@@ -400,14 +402,8 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
     private GameResult buildGameResult() {
         List<PlayerResult> results = new ArrayList<>();
         for (int p = 0; p < numPlayers; p++) {
-            List<Card> allCards = new ArrayList<>();
-            allCards.addAll(decks.get(p));
-            allCards.addAll(hands.get(p));
-            allCards.addAll(discards.get(p));
-            int score = 0;
-            for (Card c : allCards) {
-                score += c.type().value();
-            }
+            List<Card> allCards = getAllCards(p);
+            int score = getScore(p);
             results.add(new PlayerResult(
                 players.get(p).getName(),
                 score,
@@ -417,4 +413,25 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
         results.sort((a, b) -> Integer.compare(b.score(), a.score()));
         return new GameResult(ImmutableList.copyOf(results));
     }
+
+    private int getScore(int playerIndex) {
+        List<Card> allCards = getAllCards(playerIndex);
+        int score = 0;
+        for (Card c : allCards) {
+            if (c.type().category() == Card.Type.Category.VICTORY) { // making sure to only count victory cards
+                score += c.type().value();
+            }
+        }
+        return score;
+    }
+
+    private List<Card> getAllCards(int playerIndex) {
+        List<Card> allCards = new ArrayList<>();
+        allCards.addAll(decks.get(playerIndex));
+        allCards.addAll(hands.get(playerIndex));
+        allCards.addAll(discards.get(playerIndex));
+        return allCards;
+    }
+
+
 }

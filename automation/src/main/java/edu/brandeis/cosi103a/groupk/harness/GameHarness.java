@@ -2,6 +2,7 @@ package edu.brandeis.cosi103a.groupk.harness;
 
 import edu.brandeis.cosi103a.groupk.engine.Engine;
 import edu.brandeis.cosi103a.groupk.player.BigMoneyPlayer;
+import edu.brandeis.cosi103a.groupk.player.ConsolePlayer;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
 
@@ -22,8 +23,25 @@ public final class GameHarness {
         // packages; get user input for configuration (e.g. number and types of players); run
         // game; print events and report results.
         List<Player> players = new ArrayList<>();
-        players.add(new BigMoneyPlayer("A"));
-        players.add(new BigMoneyPlayer("B"));
+        java.util.Scanner scanner = new java.util.Scanner(System.in);
+        System.out.println("Enter number of players: ");
+        int numPlayers = scanner.nextInt();
+        for (int i = 0; i < numPlayers; i++) {
+            System.out.println("Player " + (i + 1) + " - Enter 1 for BigMoneyPlayer or 0 for ConsolePlayer: ");
+            int choice = scanner.nextInt();
+            scanner.nextLine(); // consume newline
+            // System.out.println("Enter player name: ");
+            // String name = scanner.nextLine();
+            String name = "Player " + (i + 1);
+            if (choice == 1) {
+                players.add(new BigMoneyPlayer(name));
+            } else {
+                if (choice != 0) {
+                    System.out.println("Invalid choice, defaulting to ConsolePlayer.");
+                }
+                players.add(new ConsolePlayer(name, new java.io.InputStreamReader(System.in), System.out));
+            }
+        }
         Engine engine = new Engine(players);
         try {
             GameResult result = engine.play();
@@ -31,5 +49,6 @@ public final class GameHarness {
         } catch (Exception e) {
             System.err.println("Game error: " + e.getMessage());
         }
+        scanner.close();
     }
 }
