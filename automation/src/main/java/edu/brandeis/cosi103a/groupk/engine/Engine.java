@@ -14,6 +14,7 @@ import edu.brandeis.cosi.atg.state.GameState;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Consumer;
 
 /**
  * Implementation of the ATG API {@link edu.brandeis.cosi.atg.engine.Engine} interface.
@@ -46,6 +47,7 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
     private final PhaseRunner phaseRunner;
     private final Scorer scorer;
     private final Random random;
+    private Consumer<String> eventLogger = event -> {};
 
     /**
      * Creates an engine for a game with the given players.
@@ -79,7 +81,12 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
             this.playerStates.add(new PlayerState(random));
         }
     }
-
+    public void setEventLogger(Consumer<String> logger) {
+        this.eventLogger = logger;
+        this.phaseRunner.setEventLogger(logger);
+        this.cardEffectHandler.setEventLogger(logger);
+    }
+    
     /**
      * Runs one full game and returns the results.
      *
@@ -102,6 +109,7 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
 
             int currentIdx = turnState.getCurrentPlayerIndex();
             Player currentPlayer = players.get(currentIdx);
+            eventLogger.accept("\n--- " + currentPlayer.getName() + "'s Turn ---");
             PlayerState currentPlayerState = playerStates.get(currentIdx);
 
             // ACTION phase

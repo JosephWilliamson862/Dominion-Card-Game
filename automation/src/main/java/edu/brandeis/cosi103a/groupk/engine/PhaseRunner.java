@@ -16,6 +16,7 @@ import edu.brandeis.cosi.atg.state.GameState;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Executes individual turn phases: ACTION, MONEY, BUY, and CLEANUP.
@@ -28,6 +29,7 @@ final class PhaseRunner {
     private final DecisionHandler decisionHandler;
     private final CardEffectHandler cardEffectHandler;
     private final GameStateBuilder stateBuilder;
+    private Consumer<String> eventLogger = event -> {}; // Default silent logger
 
     PhaseRunner(Supply supply, DecisionHandler decisionHandler,
                 CardEffectHandler cardEffectHandler, GameStateBuilder stateBuilder) {
@@ -36,7 +38,12 @@ final class PhaseRunner {
         this.cardEffectHandler = cardEffectHandler;
         this.stateBuilder = stateBuilder;
     }
-
+    /**
+     * Sets the event logger for broadcasting game events to the harness.
+     */
+    void setEventLogger(Consumer<String> eventLogger) {
+        this.eventLogger = eventLogger;
+    }
     /**
      * Runs the ACTION phase: the player may play action cards from hand
      * until they run out of actions or choose to end the phase.
@@ -44,6 +51,9 @@ final class PhaseRunner {
     void runActionPhase(Player player, TurnState turnState,
                         List<PlayerState> playerStates, int currentIdx)
             throws PlayerViolationException {
+        
+        eventLogger.accept(player.getName() + " enters ACTION phase.");
+
         while (turnState.getAvailableActions() > 0) {
             ArrayList<Card> hand = playerStates.get(currentIdx).getHand();
             List<Card> actionCards = new ArrayList<>();
@@ -64,10 +74,12 @@ final class PhaseRunner {
             GameState state = stateBuilder.build(player, turnState, playerStates.get(currentIdx), supply);
             Decision decision = decisionHandler.getValidDecision(player, state, opts);
             if (decision instanceof EndPhaseDecision) {
+                eventLogger.accept(player.getName() + " ends ACTION phase.");
                 return;
             }
             if (decision instanceof PlayCardDecision) {
                 PlayCardDecision play = (PlayCardDecision) decision;
+                eventLogger.accept(player.getName() + " played action card: " + play.card().type().name() + ".");
                 hand.remove(play.card());
                 turnState.getInPlay().add(play.card());
                 turnState.decrementAvailableActions();
@@ -82,6 +94,7 @@ final class PhaseRunner {
      */
     void runMoneyPhase(Player player, TurnState turnState, PlayerState currentPlayerState)
             throws PlayerViolationException {
+        eventLogger.accept(player.getName() + " enters MONEY phase.");
         ArrayList<Card> hand = currentPlayerState.getHand();
         while (true) {
             if (hand.isEmpty()) break;
@@ -96,10 +109,12 @@ final class PhaseRunner {
             GameState state = stateBuilder.build(player, turnState, currentPlayerState, supply);
             Decision decision = decisionHandler.getValidDecision(player, state, opts);
             if (decision instanceof EndPhaseDecision) {
+                eventLogger.accept(player.getName() + " ends MONEY phase with $" + turnState.getSpendableMoney() + " to spend.");
                 break;
             }
             if (decision instanceof PlayCardDecision) {
                 PlayCardDecision play = (PlayCardDecision) decision;
+                eventLogger.accept(player.getName() + " played money card: " + play.card().type().name() + " worth $" + play.card().type().value() + ".");
                 hand.remove(play.card());
                 turnState.getInPlay().add(play.card());
                 turnState.addSpendableMoney(play.card().type().value());
@@ -115,6 +130,7 @@ final class PhaseRunner {
      */
     boolean runBuyPhase(Player player, TurnState turnState, PlayerState currentPlayerState)
             throws PlayerViolationException {
+        eventLogger.accept(player.getName() + " enters BUY phase.");
         while (turnState.getAvailableBuys() > 0) {
             CardStacks buyable = supply.buildCardStacks(turnState.getSpendableMoney());
             ImmutableList.Builder<Decision> options = ImmutableList.builder();
@@ -128,6 +144,7 @@ final class PhaseRunner {
             GameState state = stateBuilder.build(player, turnState, currentPlayerState, supply);
             Decision decision = decisionHandler.getValidDecision(player, state, opts);
             if (decision instanceof EndPhaseDecision) {
+                eventLogger.accept(player.getName() + " ends BUY phase with $" + turnState.getSpendableMoney() + " unspent.");
                 break;
             }
             if (decision instanceof BuyDecision) {
@@ -138,11 +155,13 @@ final class PhaseRunner {
                 }
                 Card bought = supply.take(t);
                 if (bought != null) {
+                    eventLogger.accept(player.getName() + " bought card: " + t.name() + " for $" + t.cost() + ".");
                     currentPlayerState.addToDiscard(bought);
                 }
                 turnState.subtractSpendableMoney(t.cost());
                 turnState.decrementAvailableBuys();
                 if (supply.isFrameworkPileEmpty()) {
+                    eventLogger.accept("Framework pile is empty! Game will end after this turn.");
                     return true;
                 }
             }
