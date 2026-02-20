@@ -1,0 +1,21 @@
+/*
+ * CODE_REVIEW action card effect for ATG.
+ */
+package edu.brandeis.cosi103a.groupk.engine;
+
+import edu.brandeis.cosi.atg.player.Player;
+
+import java.util.List;
+
+/**
+ * Effect for the CODE_REVIEW action card: +2 Actions, +1 Card.
+ */
+final class CodeReviewEffect implements ActionCardEffect {
+
+    @Override
+    public void apply(Player player, TurnState turnState,
+                      List<PlayerState> playerStates, int currentIdx) {
+        turnState.addAvailableActions(2);
+        playerStates.get(currentIdx).drawCards(1);
+    }
+}

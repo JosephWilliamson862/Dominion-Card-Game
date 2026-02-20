@@ -1,0 +1,161 @@
+/*
+ * Turn phase execution for ATG.
+ */
+package edu.brandeis.cosi103a.groupk.engine;
+
+import com.google.common.collect.ImmutableList;
+import edu.brandeis.cosi.atg.cards.Card;
+import edu.brandeis.cosi.atg.decisions.BuyDecision;
+import edu.brandeis.cosi.atg.decisions.Decision;
+import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
+import edu.brandeis.cosi.atg.decisions.PlayCardDecision;
+import edu.brandeis.cosi.atg.engine.PlayerViolationException;
+import edu.brandeis.cosi.atg.player.Player;
+import edu.brandeis.cosi.atg.state.CardStacks;
+import edu.brandeis.cosi.atg.state.GameState;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Executes individual turn phases: ACTION, MONEY, BUY, and CLEANUP.
+ * Each method modifies the shared {@link TurnState} and the current player's
+ * {@link PlayerState} as appropriate.
+ */
+final class PhaseRunner {
+
+    private final Supply supply;
+    private final DecisionHandler decisionHandler;
+    private final CardEffectHandler cardEffectHandler;
+    private final GameStateBuilder stateBuilder;
+
+    PhaseRunner(Supply supply, DecisionHandler decisionHandler,
+                CardEffectHandler cardEffectHandler, GameStateBuilder stateBuilder) {
+        this.supply = supply;
+        this.decisionHandler = decisionHandler;
+        this.cardEffectHandler = cardEffectHandler;
+        this.stateBuilder = stateBuilder;
+    }
+
+    /**
+     * Runs the ACTION phase: the player may play action cards from hand
+     * until they run out of actions or choose to end the phase.
+     */
+    void runActionPhase(Player player, TurnState turnState,
+                        List<PlayerState> playerStates, int currentIdx)
+            throws PlayerViolationException {
+        while (turnState.getAvailableActions() > 0) {
+            ArrayList<Card> hand = playerStates.get(currentIdx).getHand();
+            List<Card> actionCards = new ArrayList<>();
+            for (Card c : hand) {
+                if (c.getCategory() == Card.Type.Category.ACTION) {
+                    actionCards.add(c);
+                }
+            }
+            ImmutableList.Builder<Decision> options = ImmutableList.builder();
+            for (Card c : actionCards) {
+                options.add(new PlayCardDecision(c));
+            }
+            options.add(new EndPhaseDecision(GameState.TurnPhase.ACTION));
+            ImmutableList<Decision> opts = options.build();
+            if (opts.isEmpty()) {
+                opts = ImmutableList.of(new EndPhaseDecision(GameState.TurnPhase.ACTION));
+            }
+            GameState state = stateBuilder.build(player, turnState, playerStates.get(currentIdx), supply);
+            Decision decision = decisionHandler.getValidDecision(player, state, opts);
+            if (decision instanceof EndPhaseDecision) {
+                return;
+            }
+            if (decision instanceof PlayCardDecision) {
+                PlayCardDecision play = (PlayCardDecision) decision;
+                hand.remove(play.card());
+                turnState.getInPlay().add(play.card());
+                turnState.decrementAvailableActions();
+                cardEffectHandler.applyEffect(play.card(), player, turnState, playerStates, currentIdx);
+            }
+        }
+    }
+
+    /**
+     * Runs the MONEY phase: the player may play money cards from hand
+     * until they choose to end the phase.
+     */
+    void runMoneyPhase(Player player, TurnState turnState, PlayerState currentPlayerState)
+            throws PlayerViolationException {
+        ArrayList<Card> hand = currentPlayerState.getHand();
+        while (true) {
+            if (hand.isEmpty()) break;
+            ImmutableList.Builder<Decision> options = ImmutableList.builder();
+            for (Card c : hand) {
+                if (c.type().category() == Card.Type.Category.MONEY) {
+                    options.add(new PlayCardDecision(c));
+                }
+            }
+            options.add(new EndPhaseDecision(GameState.TurnPhase.MONEY));
+            ImmutableList<Decision> opts = options.build();
+            GameState state = stateBuilder.build(player, turnState, currentPlayerState, supply);
+            Decision decision = decisionHandler.getValidDecision(player, state, opts);
+            if (decision instanceof EndPhaseDecision) {
+                break;
+            }
+            if (decision instanceof PlayCardDecision) {
+                PlayCardDecision play = (PlayCardDecision) decision;
+                hand.remove(play.card());
+                turnState.getInPlay().add(play.card());
+                turnState.addSpendableMoney(play.card().type().value());
+            }
+        }
+    }
+
+    /**
+     * Runs the BUY phase: the player may buy cards from the supply
+     * until they run out of buys or choose to end the phase.
+     *
+     * @return {@code true} if the Framework pile is empty (game should end), {@code false} otherwise
+     */
+    boolean runBuyPhase(Player player, TurnState turnState, PlayerState currentPlayerState)
+            throws PlayerViolationException {
+        while (turnState.getAvailableBuys() > 0) {
+            CardStacks buyable = supply.buildCardStacks(turnState.getSpendableMoney());
+            ImmutableList.Builder<Decision> options = ImmutableList.builder();
+            for (Card.Type t : buyable.getCardTypes()) {
+                if (buyable.getNumAvailable(t) > 0 && t.cost() <= turnState.getSpendableMoney()) {
+                    options.add(new BuyDecision(t));
+                }
+            }
+            options.add(new EndPhaseDecision(GameState.TurnPhase.BUY));
+            ImmutableList<Decision> opts = options.build();
+            GameState state = stateBuilder.build(player, turnState, currentPlayerState, supply);
+            Decision decision = decisionHandler.getValidDecision(player, state, opts);
+            if (decision instanceof EndPhaseDecision) {
+                break;
+            }
+            if (decision instanceof BuyDecision) {
+                BuyDecision buy = (BuyDecision) decision;
+                Card.Type t = buy.cardType();
+                if (!supply.isAvailable(t) || t.cost() > turnState.getSpendableMoney()) {
+                    throw new PlayerViolationException("Invalid buy");
+                }
+                Card bought = supply.take(t);
+                if (bought != null) {
+                    currentPlayerState.addToDiscard(bought);
+                }
+                turnState.subtractSpendableMoney(t.cost());
+                turnState.decrementAvailableBuys();
+                if (supply.isFrameworkPileEmpty()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Runs the CLEANUP phase: discards the player's hand and in-play cards,
+     * then draws a new hand of 5 cards.
+     */
+    void runCleanup(TurnState turnState, PlayerState currentPlayerState) {
+        currentPlayerState.cleanup(turnState.getInPlay(), 5);
+        turnState.getInPlay().clear();
+    }
+}

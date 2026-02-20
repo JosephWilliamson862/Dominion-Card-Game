@@ -2,6 +2,7 @@ package edu.brandeis.cosi103a.groupk.harness;
 import edu.brandeis.cosi103a.groupk.engine.Engine;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi103a.groupk.player.BigMoneyPlayer;
+import edu.brandeis.cosi103a.groupk.player.ConsolePlayer;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
 import edu.brandeis.cosi.atg.state.PlayerResult;
