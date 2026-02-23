@@ -9,6 +9,7 @@ import edu.brandeis.cosi.atg.player.Player;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * Registry that maps action card types to their {@link ActionCardEffect} implementations.
@@ -20,6 +21,7 @@ import java.util.Map;
 final class CardEffectHandler {
 
     private final Map<Card.Type, ActionCardEffect> effects;
+    private Consumer<String> eventLogger = event -> {};
 
     CardEffectHandler(Supply supply, DecisionHandler decisionHandler,
                       GameStateBuilder stateBuilder) {
@@ -28,6 +30,12 @@ final class CardEffectHandler {
                 Card.Type.EVERGREEN_TEST, new EvergreenTestEffect(supply),
                 Card.Type.REFACTOR, new RefactorEffect(supply, decisionHandler, stateBuilder)
         );
+    }
+    /**
+     * Sets the event logger for broadcasting game events to the harness.
+     */
+    void setEventLogger(Consumer<String> eventLogger) {
+        this.eventLogger = eventLogger;
     }
 
     /**
@@ -47,6 +55,7 @@ final class CardEffectHandler {
         ActionCardEffect effect = effects.get(card.type());
         if (effect != null) {
             effect.apply(player, turnState, playerStates, currentIdx);
+            eventLogger.accept(player.getName() + " resolved the effect of " + card.type().name() + ".");
         }
     }
 }

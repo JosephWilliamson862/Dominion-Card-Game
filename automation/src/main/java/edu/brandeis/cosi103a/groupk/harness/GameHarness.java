@@ -1,11 +1,15 @@
 package edu.brandeis.cosi103a.groupk.harness;
 
 import edu.brandeis.cosi103a.groupk.engine.Engine;
+import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi103a.groupk.player.BigMoneyPlayer;
-import edu.brandeis.cosi103a.groupk.player.ConsolePlayer;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
+import edu.brandeis.cosi.atg.state.PlayerResult;
+import edu.brandeis.cosi103a.groupk.player.ConsolePlayer;
 
+import java.io.InputStreamReader;
+import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,36 +23,139 @@ import java.util.List;
 public final class GameHarness {
 
     public static void main(String[] args) {
-        // TODO Story 4: Instantiate Engine and Player implementations from engine and player
-        // packages; get user input for configuration (e.g. number and types of players); run
-        // game; print events and report results.
-        List<Player> players = new ArrayList<>();
-        java.util.Scanner scanner = new java.util.Scanner(System.in);
-        System.out.println("Enter number of players: ");
-        int numPlayers = scanner.nextInt();
-        for (int i = 0; i < numPlayers; i++) {
-            System.out.println("Player " + (i + 1) + " - Enter 1 for BigMoneyPlayer or 0 for ConsolePlayer: ");
-            int choice = scanner.nextInt();
-            scanner.nextLine(); // consume newline
-            // System.out.println("Enter player name: ");
-            // String name = scanner.nextLine();
-            String name = "Player " + (i + 1);
-            if (choice == 1) {
-                players.add(new BigMoneyPlayer(name));
-            } else {
-                if (choice != 0) {
-                    System.out.println("Invalid choice, defaulting to ConsolePlayer.");
-                }
-                players.add(new ConsolePlayer(name, new java.io.InputStreamReader(System.in), System.out));
-            }
+        List<String> configs = new ArrayList<>();
+        Scanner console = new Scanner(System.in);
+
+        // List of strings of player types
+        String[] order = {"first", "second", "third", "fourth"};
+        int numPlayers = manyPlayers(console);
+        
+        for(int i = 0; i < numPlayers; i++) {
+            configs.add(getPlayer(console, order[i]));
         }
-        Engine engine = new Engine(players);
+        
         try {
-            GameResult result = engine.play();
-            System.out.println("Game finished. Results: " + result.playerResults());
-        } catch (Exception e) {
+            // MOVED INSIDE TRY BLOCK: so the IllegalArgumentException is actually caught
+            List<Player> players = initializePlayers(configs);
+            
+            GameResult result = runGame(players);
+            if(result != null) {
+                displayResults(result);
+            }
+        } catch(IllegalArgumentException e) {
             System.err.println("Game error: " + e.getMessage());
         }
-        scanner.close();
+    }
+
+    /**
+     * This method displays the results of the game in a nice format, showing the rank, name, and score of each player. 
+     * The results are sorted by score descending automatically by the Engine.
+     * @param result the GameResult object containing the results of the game, including player names and scores
+     */
+    private static void displayResults(GameResult result) {
+        System.out.println("\n=== GAME OVER ===\n");
+        List<PlayerResult> playerResults = result.playerResults();
+        String[] order = {"1st", "2nd", "3rd", "4th"};
+        
+        for(int i = 0; i < playerResults.size(); i++) {
+            PlayerResult playerResult = playerResults.get(i);
+            System.out.println(order[i] + ": " + playerResult.playerName() + " - Score: " + playerResult.score());
+        }
+    }
+
+    /**
+     * This method runs a game with the given list of players and returns the GameResult object containing the results of the game. 
+     * It also catches any PlayerViolationException thrown by the Engine and prints an error message to the console.
+     * @param players the players playing in the game, which should be initialized before calling this method
+     * @return the GameResult object containing the results of the game, or null if a PlayerViolationException was thrown
+     */
+    private static GameResult runGame(List<Player> players) {
+        try {
+            System.out.println("Starting game with " + players.size() + " players.");
+            Engine engine = new Engine(players);
+            
+            // Hook up the console output to your custom setter
+            engine.setEventLogger(System.out::println);
+
+            return engine.play();
+        } catch (PlayerViolationException e) {
+            System.err.println("Game error: " + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * This method, given a list of "human" or "robot" strings, initializes a Player object of the appropriate type 
+     * and adds it to a list of players, which is returned at the end. It also checks that the number of players 
+     * is between 2 and 4 inclusive, throwing an IllegalArgumentException if not.
+     * @param types the strings indicating the types of players to initialize
+     * @return the list of players initialized based on the input string, which should be used to run the game
+     */
+    private static List<Player> initializePlayers(List<String> types) {
+            List<Player> players = new ArrayList<>();
+            int counter = 1;
+            
+            for(String type : types) {
+                String name = type + " " + counter++;
+                if(type.equals("human")) {
+                    players.add(new ConsolePlayer(name, new InputStreamReader(System.in), System.out));
+                } else if(type.equals("robot")) {
+                    players.add(new BigMoneyPlayer(name));
+                } else {
+                    throw new IllegalArgumentException("Player type must be either \"human\" or \"robot\".");
+                }
+            }
+            
+            if(players.size() > 4 || players.size() < 2) {
+                throw new IllegalArgumentException("Number of players should be no less than 2 and no more than 4.");
+            }
+            
+            return players;
+        }
+
+
+    /**
+     * This method asks the user how many players they'd like until the number is 2-4 inclusive, then returns it
+     * @param console scanner object for i/o
+     * @return number of players
+     */
+    private static int manyPlayers(Scanner console) {
+        int numPlayers = 0;
+        while (true) {
+            System.out.println("How many players?");
+            if (console.hasNextInt()) {
+                numPlayers = console.nextInt();
+                if (numPlayers >= 2 && numPlayers <= 4) {
+                    break; // Valid input! Exit the loop.
+                } else {
+                    System.out.println("Number of players should be no less than 2 and no more than 4.");
+                }
+            } else {
+                // The user typed text instead of a number. 
+                // We must clear the scanner's buffer so it doesn't loop infinitely.
+                console.next(); 
+                System.out.println("Please enter a valid number.");
+            }
+        }
+        return numPlayers;  
+    }
+   
+    /**
+     * This method asks the user whether they'd like a certain player in the game to be a human or a robot, 
+     * asking repeatedly until the user gives one or the other and returning either "human" or "robot"
+     * "h" is for human, "r" is for robot
+     */
+    private static String getPlayer(Scanner console, String firstOrSecond) {
+        while (true) {
+            System.out.println("Would you like the " + firstOrSecond + " player to be human(h) or robot(r)?");
+            String input = console.next();
+            if (input.equalsIgnoreCase("h")) {
+                return "human";
+            } else if (input.equalsIgnoreCase("r")) {
+                return "robot";
+            } else {
+                System.out.println("Please respond with either \"h\" for a human player or \"r\" for a robot.");
+            }
+        }
     }
 }
