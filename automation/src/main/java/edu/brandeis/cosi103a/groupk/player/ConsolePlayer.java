@@ -51,7 +51,6 @@ public final class ConsolePlayer implements Player {
             throw new IllegalStateException("No options");
         }
         // Stub: return last option (typically EndPhase) so harness runs with skeleton players.
-        // TODO Story 2: prompt user via output, read choice via input, return chosen decision.
         // Announce phase
         try {
             output.append("\n=== " + state.phase().toString() + " Phase ===\n");
