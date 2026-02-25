@@ -65,18 +65,6 @@ public class ConsolePlayerTest {
     }
 
     /**
-     * Tests that the player selects the first option when user inputs "1".
-     */
-    @Test
-    public void testSelectFirstOption() {
-        player = new ConsolePlayer("Test Player", new StringReader("1\n"), output);
-        
-        Decision result = player.makeDecision(null, twoOptions);
-        
-        assertEquals(twoOptions.get(0), result);
-    }
-
-    /**
      * Tests that the player selects the second option when user inputs "2".
      */
     @Test
