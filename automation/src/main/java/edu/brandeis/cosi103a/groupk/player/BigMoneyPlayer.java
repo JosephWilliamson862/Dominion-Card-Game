@@ -1,96 +1,252 @@
 package edu.brandeis.cosi103a.groupk.player;
 
+
+import java.util.Random;
+
+
 import com.google.common.collect.ImmutableList;
 
+
+import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.decisions.BuyDecision;
 import edu.brandeis.cosi.atg.decisions.Decision;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
-import edu.brandeis.cosi.atg.cards.Card;
+
 
 /**
- * Automated {@link Player} that follows the "Big Money" strategy for Automation: The Game.
- * <p>
- * See <b>Milestone 1 instructions.md</b> (repo root), Story 3. Basic strategy: always buy a
- * Framework card if possible; otherwise buy the highest-valued money card that can be afforded.
- * Advanced strategies (expected value, avoid ending game when losing) are optional.
- */
+* Automated {@link Player} that follows the "Big Money" strategy for
+* Automation: The Game.
+*
+* <p>
+* Supported strategies:
+* <ul>
+*   <li><b>BASIC</b>: Always buy a FRAMEWORK if possible; otherwise buy the
+*       highest-value money card.</li>
+*   <li><b>EXPECTED_VALUE</b>: Delay buying FRAMEWORKs until the deck has
+*       sufficient money-buying power.</li>
+*   <li><b>EXPECTED_VALUE_AND_NO_LOSE_END</b>: In addition to EXPECTED_VALUE,
+*       avoid buying the final FRAMEWORK if it would end the game while losing.</li>
+* </ul>
+*
+* <p>
+* The strategy is chosen at construction time and remains fixed for the
+* duration of the game.
+*/
 public final class BigMoneyPlayer implements Player {
 
-    private final String name;
-    /**
-     * Creates a BigMoneyPlayer with the given name
-     * @param name the name of the player
-     */
-    public BigMoneyPlayer(String name) {
-        this.name = name;
-    }
-    /**
-     * Returns the name of this player
-     * 
-     * @return the player's name
-     */
-    @Override
-    public String getName() {
-        return name;
-    }
-    /**
-     * Makes a decision following the basic strategy:
-     * <ul>
-     *  <li> Always buys a framework if available. </li>
-     *  <li> If not, buys the highest value money card. </li>
-     *  <li> If neither is available, falls back to the first legal option. </li>
-     * </ul>
-     * 
-     * @param state the current GameState
-     * @param options the list of legal decisions provided by the Engine
-     * @return the chosen Decision to execute 
-     * @throws IllegalStateException if no options are provided
-     */
-    
-    @Override
-    public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
-        // Throws exception if no options
-        if (options.isEmpty()) {
-            throw new IllegalStateException("No options");
-        }
-        // Initializes variables to track bestMoneyBuy - the best money buying option and 
-        // bestMoneyValue - its value
-        BuyDecision bestMoneyBuy = null;
-        int bestMoneyValue = -1;
 
-        // Iterate over all options
-        for (Decision decision: options) {
-            // Ignores non-buy decisions
-            if (decision instanceof BuyDecision buy){
-                // Gets the card type 
-                Card.Type cardType = buy.cardType();
-
-                // If it is framework, buy
-                if (cardType == Card.Type.FRAMEWORK){
-                    return buy;
-                }
-
-                // If money card
-                if (cardType.category() == Card.Type.Category.MONEY){
-                    // Gets the money value
-                    int value = cardType.value();
-                    // Tracks highest value found so far
-                    if (value > bestMoneyValue) {
-                        bestMoneyValue = value;
-                        bestMoneyBuy = buy;
-                    }
-                }
-            }
-        }
-
-        // If there is a best money card, buy it
-        if (bestMoneyBuy != null){
-            return bestMoneyBuy;
-        }
+   /**
+    * Enumeration of supported Big Money strategies.
+    */
+   public enum BigMoneyStrategy {
+       BASIC,
+       EXPECTED_VALUE,
+       EXPECTED_VALUE_AND_NO_LOSE_END
+   }
 
 
-        // Fallback: if no framework or money card is available, chose first legal option
-        return options.get(0);
-    }
+   private final String name;
+   private final BigMoneyStrategy strategy;
+
+
+   /**
+    * Creates a BigMoneyPlayer with the given name using the BASIC strategy.
+    *
+    * @param name the player's name
+    */
+   public BigMoneyPlayer(String name) {
+       this(name, BigMoneyStrategy.BASIC);
+   }
+
+
+   /**
+    * Creates a BigMoneyPlayer with the given name and strategy.
+    *
+    * @param name the player's name
+    * @param strategy the strategy this player will use
+    */
+   public BigMoneyPlayer(String name, BigMoneyStrategy strategy) {
+       this.name = name;
+       this.strategy = strategy;
+   }
+
+
+   /**
+    * Creates a BigMoneyPlayer with a randomly chosen strategy.
+    *
+    * @param name the player's name
+    * @return a BigMoneyPlayer with a randomly selected strategy
+    */
+   public static BigMoneyPlayer randomStrategy(String name) {
+       BigMoneyStrategy[] values = BigMoneyStrategy.values();
+       BigMoneyStrategy chosen =
+               values[new Random().nextInt(values.length)];
+       return new BigMoneyPlayer(name, chosen);
+   }
+
+
+   /**
+    * Returns the name of this player.
+    *
+    * @return the player's name
+    */
+   @Override
+   public String getName() {
+       return name;
+   }
+
+
+   /**
+    * Chooses a decision from the list of legal options provided by the Engine,
+    * according to the configured Big Money strategy.
+    *
+    * @param state the current game state
+    * @param options the list of legal decisions
+    * @return the chosen decision
+    * @throws IllegalStateException if no options are provided
+    */
+   @Override
+   public Decision makeDecision(GameState state,
+                                ImmutableList<Decision> options) {
+
+
+       if (options.isEmpty()) {
+           throw new IllegalStateException("No options");
+       }
+
+
+       return switch (strategy) {
+           case BASIC ->
+               basicDecision(options);
+           case EXPECTED_VALUE ->
+               expectedValueDecision(options);
+           case EXPECTED_VALUE_AND_NO_LOSE_END ->
+               expectedValueNoLoseDecision(options);
+       };
+   }
+
+
+   /**
+    * Implements the BASIC Big Money strategy.
+    */
+   private Decision basicDecision(ImmutableList<Decision> options) {
+       BuyDecision bestMoneyBuy = null;
+       int bestMoneyValue = -1;
+
+
+       for (Decision decision : options) {
+           if (decision instanceof BuyDecision buy) {
+               Card.Type cardType = buy.cardType();
+
+
+               if (cardType == Card.Type.FRAMEWORK) {
+                   return buy;
+               }
+
+
+               if (cardType.category() == Card.Type.Category.MONEY) {
+                   int value = cardType.value();
+                   if (value > bestMoneyValue) {
+                       bestMoneyValue = value;
+                       bestMoneyBuy = buy;
+                   }
+               }
+           }
+       }
+
+
+       if (bestMoneyBuy != null) {
+           return bestMoneyBuy;
+       }
+
+
+       return options.get(0);
+   }
+
+
+   /**
+    * Implements Advanced Strategy 1 (Expected Value heuristic).
+    *
+    * <p>
+    * Frameworks are delayed until high-value money cards are available,
+    * prioritizing deck purchasing power early in the game.
+    */
+   private Decision expectedValueDecision(ImmutableList<Decision> options) {
+       boolean hasHighValueMoney =
+               options.stream()
+                      .filter(d -> d instanceof BuyDecision)
+                      .map(d -> ((BuyDecision) d).cardType())
+                      .anyMatch(t -> t == Card.Type.DOGECOIN
+                                  || t == Card.Type.ETHEREUM);
+
+
+       if (!hasHighValueMoney) {
+           return basicDecision(options);
+       }
+
+
+       BuyDecision bestMoneyBuy = null;
+       int bestMoneyValue = -1;
+
+
+       for (Decision decision : options) {
+           if (decision instanceof BuyDecision buy) {
+               Card.Type type = buy.cardType();
+
+
+               if (type.category() == Card.Type.Category.MONEY) {
+                   int value = type.value();
+                   if (value > bestMoneyValue) {
+                       bestMoneyValue = value;
+                       bestMoneyBuy = buy;
+                   }
+               }
+           }
+       }
+
+
+       if (bestMoneyBuy != null) {
+           return bestMoneyBuy;
+       }
+
+
+       return basicDecision(options);
+   }
+
+
+   /**
+    * Implements Advanced Strategy 2 (Avoid ending the game if losing).
+    *
+    * <p>
+    * If purchasing the last FRAMEWORK could end the game, prefer MODULE or
+    * METHOD cards instead, falling back to EXPECTED_VALUE logic otherwise.
+    */
+   private Decision expectedValueNoLoseDecision(
+           ImmutableList<Decision> options) {
+
+
+       long frameworkCount =
+               options.stream()
+                      .filter(d -> d instanceof BuyDecision)
+                      .map(d -> ((BuyDecision) d).cardType())
+                      .filter(t -> t == Card.Type.FRAMEWORK)
+                      .count();
+
+
+       if (frameworkCount == 1) {
+           for (Decision decision : options) {
+               if (decision instanceof BuyDecision buy) {
+                   Card.Type type = buy.cardType();
+                   if (type == Card.Type.MODULE
+                    || type == Card.Type.METHOD) {
+                       return buy;
+                   }
+               }
+           }
+       }
+
+
+       return expectedValueDecision(options);
+   }
 }
