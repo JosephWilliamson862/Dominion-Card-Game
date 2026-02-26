@@ -15,7 +15,7 @@ import java.util.Random;
  * Encapsulates one player's deck (draw pile), hand, and discard pile.
  * Handles drawing cards (with reshuffle), discarding, and removing cards from hand.
  */
-final class PlayerState {
+public final class PlayerState {
 
     private final LinkedList<Card> deck;
     private final ArrayList<Card> hand;
@@ -51,7 +51,7 @@ final class PlayerState {
      *
      * @param count number of cards to draw
      */
-    void drawCards(int count) {
+    public void drawCards(int count) {
         for (int i = 0; i < count; i++) {
             if (deck.isEmpty()) {
                 if (discard.isEmpty()) break;
@@ -79,7 +79,7 @@ final class PlayerState {
      *
      * @param card the card to add
      */
-    void addToDiscard(Card card) {
+    public void addToDiscard(Card card) {
         discard.add(card);
     }
 
@@ -101,7 +101,7 @@ final class PlayerState {
     /**
      * Returns the mutable hand list. Callers may read from it to build options.
      */
-    ArrayList<Card> getHand() {
+    public ArrayList<Card> getHand() {
         return hand;
     }
 

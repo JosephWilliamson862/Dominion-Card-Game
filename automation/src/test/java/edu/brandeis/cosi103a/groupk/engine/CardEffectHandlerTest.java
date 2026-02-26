@@ -6,6 +6,7 @@ import edu.brandeis.cosi.atg.decisions.Decision;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
+import edu.brandeis.cosi103a.groupk.engine.effects.CardEffectHandler;
 import org.junit.Before;
 import org.junit.Test;
 

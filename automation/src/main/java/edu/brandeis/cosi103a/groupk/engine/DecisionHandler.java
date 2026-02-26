@@ -18,7 +18,7 @@ import edu.brandeis.cosi.atg.state.GameState;
  * ({@code ==}, not {@code .equals()}) from the provided options list.
  * This is intentional per the ATG API specification.</p>
  */
-final class DecisionHandler {
+public final class DecisionHandler {
 
     /**
      * Presents the given options to the player and returns the player's chosen decision.
@@ -30,7 +30,7 @@ final class DecisionHandler {
      * @throws PlayerViolationException if the player throws, returns null, or returns
      *                                  a decision not in the options list
      */
-    Decision getValidDecision(Player player, GameState state, ImmutableList<Decision> options)
+    public Decision getValidDecision(Player player, GameState state, ImmutableList<Decision> options)
             throws PlayerViolationException {
         Decision decision;
         try {

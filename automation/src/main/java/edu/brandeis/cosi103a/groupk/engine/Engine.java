@@ -10,6 +10,7 @@ import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
 import edu.brandeis.cosi.atg.state.GameState;
+import edu.brandeis.cosi103a.groupk.engine.effects.CardEffectHandler;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +26,7 @@ import java.util.function.Consumer;
  *     <li>{@link TurnState} — mutable per-turn context</li>
  *     <li>{@link DecisionHandler} — decision solicitation and validation</li>
  *     <li>{@link PhaseRunner} — turn phase execution</li>
- *     <li>{@link CardEffectHandler} — action card effect resolution</li>
+ *     <li>{@link edu.brandeis.cosi103a.groupk.engine.effects.CardEffectHandler} — action card effect resolution</li>
  *     <li>{@link Scorer} — scoring and result building</li>
  * </ul>
  *

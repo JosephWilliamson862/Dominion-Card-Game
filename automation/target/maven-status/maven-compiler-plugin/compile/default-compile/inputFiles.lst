@@ -1,5 +1,5 @@
-/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/EvergreenTestEffect.java
-/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/ActionCardEffect.java
+/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/RefactorEffect.java
+/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/EvergreenTestEffect.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/TurnState.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/package-info.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/PlayerState.java
@@ -7,13 +7,14 @@
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/harness/GameHarness.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/ConsolePlayer.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/GameStateBuilder.java
+/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/CardEffectHandler.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/Scorer.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/DecisionHandler.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/Engine.java
+/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/CodeReviewEffect.java
+/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/package-info.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/Supply.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/PhaseRunner.java
-/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/RefactorEffect.java
+/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/ActionCardEffect.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/harness/package-info.java
-/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/CodeReviewEffect.java
-/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/CardEffectHandler.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/package-info.java

@@ -12,9 +12,9 @@ import edu.brandeis.cosi.atg.state.Hand;
 
 /**
  * Builds {@link GameState} snapshots from the current turn state, player state, and supply.
- * Used by {@link PhaseRunner} and {@link CardEffectHandler} when prompting players for decisions.
+ * Used by {@link PhaseRunner} and {@link edu.brandeis.cosi103a.groupk.engine.effects.CardEffectHandler} when prompting players for decisions.
  */
-final class GameStateBuilder {
+public final class GameStateBuilder {
 
     /**
      * Builds an immutable {@link GameState} snapshot.
@@ -25,7 +25,7 @@ final class GameStateBuilder {
      * @param supply      the card supply (for buyable stacks)
      * @return a GameState reflecting the current game situation
      */
-    GameState build(Player player, TurnState turnState, PlayerState playerState, Supply supply) {
+    public GameState build(Player player, TurnState turnState, PlayerState playerState, Supply supply) {
         String name = player.getName();
         ImmutableList<Card> played = ImmutableList.copyOf(turnState.getInPlay());
         ImmutableList<Card> unplayed = ImmutableList.copyOf(playerState.getHand());

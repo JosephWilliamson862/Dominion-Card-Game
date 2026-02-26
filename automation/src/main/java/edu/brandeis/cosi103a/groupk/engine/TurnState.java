@@ -14,10 +14,10 @@ import java.util.List;
  * phase, available actions, spendable money, available buys,
  * cards in play, and the current player index.
  *
- * <p>Passed to {@link PhaseRunner} and {@link CardEffectHandler} so they
+ * <p>Passed to {@link PhaseRunner} and {@link edu.brandeis.cosi103a.groupk.engine.effects.CardEffectHandler} so they
  * can read and write turn-level state without accessing Engine internals.</p>
  */
-final class TurnState {
+public final class TurnState {
 
     private GameState.TurnPhase phase;
     private int availableActions;
@@ -83,7 +83,7 @@ final class TurnState {
         this.availableActions = availableActions;
     }
 
-    void addAvailableActions(int delta) {
+    public void addAvailableActions(int delta) {
         this.availableActions += delta;
     }
 
