@@ -1,7 +1,7 @@
 /*
  * REFACTOR action card effect for ATG.
  */
-package edu.brandeis.cosi103a.groupk.engine;
+package edu.brandeis.cosi103a.groupk.engine.effects;
 
 import com.google.common.collect.ImmutableList;
 import edu.brandeis.cosi.atg.cards.Card;
@@ -11,6 +11,11 @@ import edu.brandeis.cosi.atg.decisions.TrashCardDecision;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
+import edu.brandeis.cosi103a.groupk.engine.DecisionHandler;
+import edu.brandeis.cosi103a.groupk.engine.GameStateBuilder;
+import edu.brandeis.cosi103a.groupk.engine.PlayerState;
+import edu.brandeis.cosi103a.groupk.engine.Supply;
+import edu.brandeis.cosi103a.groupk.engine.TurnState;
 
 import java.util.ArrayList;
 import java.util.List;

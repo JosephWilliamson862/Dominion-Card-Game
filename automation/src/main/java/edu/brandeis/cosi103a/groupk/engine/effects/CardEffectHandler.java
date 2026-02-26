@@ -1,11 +1,16 @@
 /*
  * Action card effect dispatcher for ATG.
  */
-package edu.brandeis.cosi103a.groupk.engine;
+package edu.brandeis.cosi103a.groupk.engine.effects;
 
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi.atg.player.Player;
+import edu.brandeis.cosi103a.groupk.engine.DecisionHandler;
+import edu.brandeis.cosi103a.groupk.engine.GameStateBuilder;
+import edu.brandeis.cosi103a.groupk.engine.PlayerState;
+import edu.brandeis.cosi103a.groupk.engine.Supply;
+import edu.brandeis.cosi103a.groupk.engine.TurnState;
 
 import java.util.List;
 import java.util.Map;
@@ -18,12 +23,12 @@ import java.util.function.Consumer;
  * <p>To add a new action card, create an {@link ActionCardEffect} implementation
  * and register it in the constructor -- no switch statement to modify.</p>
  */
-final class CardEffectHandler {
+public final class CardEffectHandler {
 
     private final Map<Card.Type, ActionCardEffect> effects;
     private Consumer<String> eventLogger = event -> {};
 
-    CardEffectHandler(Supply supply, DecisionHandler decisionHandler,
+    public CardEffectHandler(Supply supply, DecisionHandler decisionHandler,
                       GameStateBuilder stateBuilder) {
         this.effects = Map.of(
                 Card.Type.CODE_REVIEW, new CodeReviewEffect(),
@@ -31,10 +36,11 @@ final class CardEffectHandler {
                 Card.Type.REFACTOR, new RefactorEffect(supply, decisionHandler, stateBuilder)
         );
     }
+
     /**
      * Sets the event logger for broadcasting game events to the harness.
      */
-    void setEventLogger(Consumer<String> eventLogger) {
+    public void setEventLogger(Consumer<String> eventLogger) {
         this.eventLogger = eventLogger;
     }
 
@@ -49,7 +55,7 @@ final class CardEffectHandler {
      * @param currentIdx   index of the current player
      * @throws PlayerViolationException if the player makes an invalid decision during an effect
      */
-    void applyEffect(Card card, Player player, TurnState turnState,
+    public void applyEffect(Card card, Player player, TurnState turnState,
                      List<PlayerState> playerStates, int currentIdx)
             throws PlayerViolationException {
         ActionCardEffect effect = effects.get(card.type());

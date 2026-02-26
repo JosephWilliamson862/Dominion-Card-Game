@@ -202,4 +202,37 @@ public class EngineTest {
             assertTrue(list.get(i - 1).score() >= list.get(i).score());
         }
     }
+
+    @Test
+    public void turnStartLogsVictoryPointsImmediatelyAfterTurnBanner() throws PlayerViolationException {
+        List<Player> players = new ArrayList<>();
+        players.add(new EndPhasePlayer("P1"));
+        players.add(new EndPhasePlayer("P2"));
+
+        List<String> events = new ArrayList<>();
+        Engine engine = new Engine(players);
+        engine.setEventLogger(events::add);
+        engine.play();
+
+        int p1FirstTurnBannerIndex = -1;
+        for (int i = 0; i < events.size(); i++) {
+            if (events.get(i).equals("\n--- P1's Turn ---")) {
+                p1FirstTurnBannerIndex = i;
+                break;
+            }
+        }
+        assertTrue(p1FirstTurnBannerIndex >= 0);
+        assertTrue(p1FirstTurnBannerIndex + 1 < events.size());
+        assertEquals("Victory Points: 3", events.get(p1FirstTurnBannerIndex + 1));
+
+        boolean sawTurnBanner = false;
+        for (int i = 0; i < events.size(); i++) {
+            if (events.get(i).contains("'s Turn ---")) {
+                sawTurnBanner = true;
+                assertTrue(i + 1 < events.size());
+                assertTrue(events.get(i + 1).matches("Victory Points: -?\\d+"));
+            }
+        }
+        assertTrue(sawTurnBanner);
+    }
 }

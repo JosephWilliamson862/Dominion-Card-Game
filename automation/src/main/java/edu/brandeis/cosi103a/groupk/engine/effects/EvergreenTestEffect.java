@@ -1,10 +1,13 @@
 /*
  * EVERGREEN_TEST action card effect for ATG.
  */
-package edu.brandeis.cosi103a.groupk.engine;
+package edu.brandeis.cosi103a.groupk.engine.effects;
 
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.player.Player;
+import edu.brandeis.cosi103a.groupk.engine.PlayerState;
+import edu.brandeis.cosi103a.groupk.engine.Supply;
+import edu.brandeis.cosi103a.groupk.engine.TurnState;
 
 import java.util.List;
 

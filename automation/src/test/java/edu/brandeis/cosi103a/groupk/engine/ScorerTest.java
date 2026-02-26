@@ -42,6 +42,19 @@ public class ScorerTest {
     private final Supply supply = new Supply();
 
     @Test
+    public void victoryPointCalculatorCountsOnlyVictoryCardsIncludingBugPenalty() {
+        List<Card> cards = Arrays.asList(
+                new Card(Card.Type.BITCOIN, 1),
+                new Card(Card.Type.METHOD, 2),
+                new Card(Card.Type.BUG, 3),
+                new Card(Card.Type.FRAMEWORK, 4)
+        );
+
+        // METHOD (+1) + BUG (-1) + FRAMEWORK (+6) = 6; BITCOIN is not a victory card.
+        assertEquals(6, VictoryPointCalculator.computeOwnedCardVp(cards));
+    }
+
+    @Test
     public void scoreCountsOnlyVictoryCards() {
         supply.init(2);
         PlayerState ps = new PlayerState(new Random(42));

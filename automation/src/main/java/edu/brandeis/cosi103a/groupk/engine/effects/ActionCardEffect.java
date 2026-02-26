@@ -1,10 +1,12 @@
 /*
  * Strategy interface for action card effects in ATG.
  */
-package edu.brandeis.cosi103a.groupk.engine;
+package edu.brandeis.cosi103a.groupk.engine.effects;
 
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi.atg.player.Player;
+import edu.brandeis.cosi103a.groupk.engine.PlayerState;
+import edu.brandeis.cosi103a.groupk.engine.TurnState;
 
 import java.util.List;
 

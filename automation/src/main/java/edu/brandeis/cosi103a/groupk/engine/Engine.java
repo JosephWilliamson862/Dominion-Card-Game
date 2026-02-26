@@ -10,6 +10,7 @@ import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
 import edu.brandeis.cosi.atg.state.GameState;
+import edu.brandeis.cosi103a.groupk.engine.effects.CardEffectHandler;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +26,7 @@ import java.util.function.Consumer;
  *     <li>{@link TurnState} — mutable per-turn context</li>
  *     <li>{@link DecisionHandler} — decision solicitation and validation</li>
  *     <li>{@link PhaseRunner} — turn phase execution</li>
- *     <li>{@link CardEffectHandler} — action card effect resolution</li>
+ *     <li>{@link edu.brandeis.cosi103a.groupk.engine.effects.CardEffectHandler} — action card effect resolution</li>
  *     <li>{@link Scorer} — scoring and result building</li>
  * </ul>
  *
@@ -35,6 +36,7 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
 
     /** Maximum number of full turns (one per player per iteration) before forcing game end. */
     private static final int MAX_TURNS = 1000;
+    private static final String TURN_START_VP_FORMAT = "Victory Points: %d";
 
     private final List<Player> players;
     private final int numPlayers;
@@ -109,8 +111,10 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
 
             int currentIdx = turnState.getCurrentPlayerIndex();
             Player currentPlayer = players.get(currentIdx);
-            eventLogger.accept("\n--- " + currentPlayer.getName() + "'s Turn ---");
             PlayerState currentPlayerState = playerStates.get(currentIdx);
+            int currentVp = VictoryPointCalculator.computeOwnedCardVp(currentPlayerState.getAllCards());
+            eventLogger.accept("\n--- " + currentPlayer.getName() + "'s Turn ---");
+            eventLogger.accept(String.format(TURN_START_VP_FORMAT, currentVp));
 
             // ACTION phase
             turnState.reset();

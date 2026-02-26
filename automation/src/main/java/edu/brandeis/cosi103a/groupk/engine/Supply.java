@@ -20,7 +20,7 @@ import java.util.Map;
  * <p>All card creation (including starting player cards) goes through this class
  * so that {@code nextCardId} is never split across modules.</p>
  */
-final class Supply {
+public final class Supply {
 
     /** Supply: card type -> remaining count. */
     private final Map<Card.Type, Integer> supply;
@@ -75,7 +75,7 @@ final class Supply {
      * @param type the card type to take
      * @return the newly created card, or {@code null} if the supply is empty for that type
      */
-    Card take(Card.Type type) {
+    public Card take(Card.Type type) {
         int count = supply.getOrDefault(type, 0);
         if (count <= 0) return null;
         supply.put(type, count - 1);
@@ -85,7 +85,7 @@ final class Supply {
     /**
      * Returns whether at least one card of the given type is available.
      */
-    boolean isAvailable(Card.Type type) {
+    public boolean isAvailable(Card.Type type) {
         return supply.getOrDefault(type, 0) > 0;
     }
 
