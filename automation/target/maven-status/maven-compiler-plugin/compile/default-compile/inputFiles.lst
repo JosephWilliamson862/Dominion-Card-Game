@@ -17,4 +17,5 @@
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/PhaseRunner.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/ActionCardEffect.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/harness/package-info.java
+/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/VictoryPointCalculator.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/package-info.java

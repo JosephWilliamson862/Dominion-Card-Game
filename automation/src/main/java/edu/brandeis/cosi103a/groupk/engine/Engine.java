@@ -36,6 +36,7 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
 
     /** Maximum number of full turns (one per player per iteration) before forcing game end. */
     private static final int MAX_TURNS = 1000;
+    private static final String TURN_START_VP_FORMAT = "Victory Points: %d";
 
     private final List<Player> players;
     private final int numPlayers;
@@ -110,8 +111,10 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
 
             int currentIdx = turnState.getCurrentPlayerIndex();
             Player currentPlayer = players.get(currentIdx);
-            eventLogger.accept("\n--- " + currentPlayer.getName() + "'s Turn ---");
             PlayerState currentPlayerState = playerStates.get(currentIdx);
+            int currentVp = VictoryPointCalculator.computeOwnedCardVp(currentPlayerState.getAllCards());
+            eventLogger.accept("\n--- " + currentPlayer.getName() + "'s Turn ---");
+            eventLogger.accept(String.format(TURN_START_VP_FORMAT, currentVp));
 
             // ACTION phase
             turnState.reset();
