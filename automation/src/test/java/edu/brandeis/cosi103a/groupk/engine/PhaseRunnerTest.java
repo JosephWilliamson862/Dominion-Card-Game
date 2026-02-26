@@ -142,6 +142,43 @@ public class PhaseRunnerTest {
     }
 
     @Test
+    public void runMoneyPhaseStillPromptsForEndPhaseAfterLastMoneyCard() throws PlayerViolationException {
+        Card bitcoin = supply.take(Card.Type.BITCOIN);
+        assertNotNull(bitcoin);
+        PlayerState current = playerWithHand(bitcoin);
+        final int[] decisionsMade = {0};
+
+        Player playThenExplicitlyEnd = new Player() {
+            @Override
+            public String getName() {
+                return "PromptCheckPlayer";
+            }
+
+            @Override
+            public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+                decisionsMade[0]++;
+                for (Decision option : options) {
+                    if (option instanceof PlayCardDecision) {
+                        return option;
+                    }
+                }
+                for (Decision option : options) {
+                    if (option instanceof EndPhaseDecision) {
+                        return option;
+                    }
+                }
+                throw new IllegalStateException("Expected end-phase option.");
+            }
+        };
+
+        phaseRunner.runMoneyPhase(playThenExplicitlyEnd, turnState, current);
+
+        assertEquals(2, decisionsMade[0]);
+        assertTrue(current.getHand().isEmpty());
+        assertTrue(turnState.getInPlay().contains(bitcoin));
+    }
+
+    @Test
     public void runBuyPhaseBuysCardAndDecrementsBuys() throws PlayerViolationException {
         Player firstBuyThenEnd = new Player() {
             @Override

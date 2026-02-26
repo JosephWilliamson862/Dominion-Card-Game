@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="edu.brandeis.cosi103a.groupk.engine.PhaseRunnerTest" time="0.085" tests="6" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="edu.brandeis.cosi103a.groupk.engine.PhaseRunnerTest" time="0.04" tests="7" errors="0" skipped="0" failures="0">
   <properties>
     <property name="java.specification.version" value="24"/>
     <property name="sun.jnu.encoding" value="ANSI_X3.4-1968"/>
@@ -12,7 +12,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="US"/>
     <property name="sun.boot.library.path" value="/usr/local/sdkman/candidates/java/24.0.2-tem/lib"/>
-    <property name="sun.java.command" value="/workspaces/group-k/automation/target/surefire/surefirebooter8553434875581708003.jar /workspaces/group-k/automation/target/surefire 2026-02-26T19-01-44_446-jvmRun1 surefire11980516214773548224tmp surefire_013982058250658613601tmp"/>
+    <property name="sun.java.command" value="/workspaces/group-k/automation/target/surefire/surefirebooter7253035847046821923.jar /workspaces/group-k/automation/target/surefire 2026-02-26T19-05-57_797-jvmRun1 surefire15727010443237656818tmp surefire_09731184207303378212tmp"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="PhaseRunnerTest"/>
     <property name="surefire.test.class.path" value="/workspaces/group-k/automation/target/test-classes:/workspaces/group-k/automation/target/classes:/home/vscode/.m2/repository/junit/junit/4.11/junit-4.11.jar:/home/vscode/.m2/repository/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:/home/vscode/.m2/repository/io/github/brandeis-cosi-103a/atg-api/1.5.2/atg-api-1.5.2.jar:/home/vscode/.m2/repository/com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.jar:/home/vscode/.m2/repository/com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2.jar:/home/vscode/.m2/repository/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/vscode/.m2/repository/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar:/home/vscode/.m2/repository/org/checkerframework/checker-qual/3.43.0/checker-qual-3.43.0.jar:/home/vscode/.m2/repository/com/google/errorprone/error_prone_annotations/2.28.0/error_prone_annotations-2.28.0.jar:/home/vscode/.m2/repository/com/google/j2objc/j2objc-annotations/3.0.0/j2objc-annotations-3.0.0.jar:"/>
@@ -28,7 +28,7 @@
     <property name="line.separator" value="&#10;"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
-    <property name="surefire.real.class.path" value="/workspaces/group-k/automation/target/surefire/surefirebooter8553434875581708003.jar"/>
+    <property name="surefire.real.class.path" value="/workspaces/group-k/automation/target/surefire/surefirebooter7253035847046821923.jar"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="java.runtime.version" value="24.0.2+12"/>
     <property name="user.name" value="vscode"/>
@@ -55,9 +55,10 @@
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="68.0"/>
   </properties>
-  <testcase name="runMoneyPhasePlaysMoneyCardAndAddsSpendableMoney" classname="edu.brandeis.cosi103a.groupk.engine.PhaseRunnerTest" time="0.057"/>
+  <testcase name="runMoneyPhaseStillPromptsForEndPhaseAfterLastMoneyCard" classname="edu.brandeis.cosi103a.groupk.engine.PhaseRunnerTest" time="0.021"/>
+  <testcase name="runMoneyPhasePlaysMoneyCardAndAddsSpendableMoney" classname="edu.brandeis.cosi103a.groupk.engine.PhaseRunnerTest" time="0"/>
   <testcase name="runBuyPhaseReturnsTrueWhenFrameworkPileEmpties" classname="edu.brandeis.cosi103a.groupk.engine.PhaseRunnerTest" time="0.002"/>
-  <testcase name="runActionPhasePlaysActionCardAndMovesItToInPlay" classname="edu.brandeis.cosi103a.groupk.engine.PhaseRunnerTest" time="0.001"/>
+  <testcase name="runActionPhasePlaysActionCardAndMovesItToInPlay" classname="edu.brandeis.cosi103a.groupk.engine.PhaseRunnerTest" time="0"/>
   <testcase name="runActionPhaseEndsImmediatelyOnEndPhaseDecision" classname="edu.brandeis.cosi103a.groupk.engine.PhaseRunnerTest" time="0"/>
   <testcase name="runBuyPhaseBuysCardAndDecrementsBuys" classname="edu.brandeis.cosi103a.groupk.engine.PhaseRunnerTest" time="0"/>
   <testcase name="runCleanupDiscardsHandAndInPlayThenDrawsFive" classname="edu.brandeis.cosi103a.groupk.engine.PhaseRunnerTest" time="0"/>
