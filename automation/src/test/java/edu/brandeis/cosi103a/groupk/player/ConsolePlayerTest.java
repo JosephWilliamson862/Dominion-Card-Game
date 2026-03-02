@@ -4,10 +4,13 @@ import org.junit.Test;
 import org.junit.Before;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.decisions.*;
 import edu.brandeis.cosi.atg.state.GameState;
+import edu.brandeis.cosi.atg.state.Hand;
+import edu.brandeis.cosi.atg.state.CardStacks;
 
 import java.io.StringReader;
 import java.io.StringWriter;
@@ -32,6 +35,7 @@ public class ConsolePlayerTest {
     private ImmutableList<Decision> twoOptions;
     private ImmutableList<Decision> singleOption;
     private ImmutableList<Decision> emptyOptions;
+    private GameState dummyState;
 
     @Before
     public void setUp() {
@@ -44,6 +48,11 @@ public class ConsolePlayerTest {
         twoOptions = ImmutableList.of(end, buy);
         singleOption = ImmutableList.of(end);
         emptyOptions = ImmutableList.of();
+
+        // Build a minimal, non-null game state to satisfy ConsolePlayer's logging
+        Hand hand = new Hand(ImmutableList.of(), ImmutableList.of());
+        CardStacks stacks = new CardStacks(ImmutableMap.of());
+        dummyState = new GameState("Dummy", hand, GameState.TurnPhase.ACTION, 0, 0, 0, stacks);
     }
 
     /**
@@ -53,6 +62,36 @@ public class ConsolePlayerTest {
     public void testConstructorSetsName() {
         player = new ConsolePlayer("Test Player", new StringReader(""), output);
         assertEquals("Test Player", player.getName());
+    }
+
+    /**
+     * Ensures that when the user input corresponds to a play-card option, the
+     * returned decision contains the expected card and that the card descriptions
+     * are printed in the prompt.
+     */
+    @Test
+    public void testPlayCorrectCardBasedOnInput() {
+        // two cards in hand
+        Card card1 = new Card(Card.Type.BITCOIN, 0);
+        Card card2 = new Card(Card.Type.ETHEREUM, 0);
+
+        // build a state containing them so the output will list the hand
+        Hand hand = new Hand(ImmutableList.of(), ImmutableList.of(card1, card2));
+        CardStacks stacks = new CardStacks(ImmutableMap.of());
+        GameState state = new GameState("Test", hand, GameState.TurnPhase.ACTION, 1, 0, 1, stacks);
+
+        // options mirror a PhaseRunner implementation: play either card
+        Decision opt1 = new PlayCardDecision(card1);
+        Decision opt2 = new PlayCardDecision(card2);
+        ImmutableList<Decision> options = ImmutableList.of(opt1, opt2);
+
+        // simulate user choosing the first option
+        player = new ConsolePlayer("Test Player", new StringReader("1\n"), output);
+        Decision result = player.makeDecision(state, options);
+
+        assertSame(opt1, result);
+        assertTrue(output.toString().contains(card1.description()));
+        assertTrue(output.toString().contains(card2.description()));
     }
 
     /**
@@ -71,7 +110,7 @@ public class ConsolePlayerTest {
     public void testSelectSecondOption() {
         player = new ConsolePlayer("Test Player", new StringReader("2\n"), output);
         
-        Decision result = player.makeDecision(null, twoOptions);
+        Decision result = player.makeDecision(dummyState, twoOptions);
         
         assertEquals(twoOptions.get(1), result);
     }
@@ -83,9 +122,24 @@ public class ConsolePlayerTest {
     public void testSelectSingleOption() {
         player = new ConsolePlayer("Test Player", new StringReader("1\n"), output);
         
-        Decision result = player.makeDecision(null, singleOption);
+        Decision result = player.makeDecision(dummyState, singleOption);
         
         assertEquals(singleOption.get(0), result);
+    }
+
+    /**
+     * State and options are required; null arguments should trigger NPE.
+     */
+    @Test(expected = NullPointerException.class)
+    public void testNullStateThrows() {
+        player = new ConsolePlayer("Test Player", new StringReader("1\n"), output);
+        player.makeDecision(null, twoOptions);
+    }
+
+    @Test(expected = NullPointerException.class)
+    public void testNullOptionsThrows() {
+        player = new ConsolePlayer("Test Player", new StringReader("1\n"), output);
+        player.makeDecision(dummyState, null);
     }
 
     /**
@@ -95,7 +149,7 @@ public class ConsolePlayerTest {
     public void testInvalidInputReturnsDefaultOption() {
         player = new ConsolePlayer("Test Player", new StringReader("abc\n"), output);
         
-        Decision result = player.makeDecision(null, twoOptions);
+        Decision result = player.makeDecision(dummyState, twoOptions);
         
         // Should return the last option (default behavior on error)
         assertEquals(twoOptions.get(twoOptions.size() - 1), result);
@@ -108,7 +162,7 @@ public class ConsolePlayerTest {
     public void testOutOfRangeInputTooLowReturnsDefaultOption() {
         player = new ConsolePlayer("Test Player", new StringReader("0\n"), output);
         
-        Decision result = player.makeDecision(null, twoOptions);
+        Decision result = player.makeDecision(dummyState, twoOptions);
         
         // Should return the last option (default behavior on error)
         assertEquals(twoOptions.get(twoOptions.size() - 1), result);
@@ -121,7 +175,7 @@ public class ConsolePlayerTest {
     public void testOutOfRangeInputTooHighReturnsDefaultOption() {
         player = new ConsolePlayer("Test Player", new StringReader("99\n"), output);
         
-        Decision result = player.makeDecision(null, twoOptions);
+        Decision result = player.makeDecision(dummyState, twoOptions);
         
         // Should return the last option (default behavior on error)
         assertEquals(twoOptions.get(twoOptions.size() - 1), result);
@@ -135,7 +189,7 @@ public class ConsolePlayerTest {
         player = new ConsolePlayer("Test Player", new StringReader("1\n"), output);
         
         try {
-            player.makeDecision(null, emptyOptions);
+            player.makeDecision(dummyState, emptyOptions);
             fail("Expected IllegalStateException for empty options");
         } catch (IllegalStateException e) {
             // Expected behavior
@@ -151,7 +205,7 @@ public class ConsolePlayerTest {
     public void testInputWithWhitespace() {
         player = new ConsolePlayer("Test Player", new StringReader("  2  \n"), output);
         
-        Decision result = player.makeDecision(null, twoOptions);
+        Decision result = player.makeDecision(dummyState, twoOptions);
         
         assertEquals(twoOptions.get(1), result);
     }
@@ -163,7 +217,7 @@ public class ConsolePlayerTest {
     public void testNegativeInputReturnsDefaultOption() {
         player = new ConsolePlayer("Test Player", new StringReader("-1\n"), output);
         
-        Decision result = player.makeDecision(null, twoOptions);
+        Decision result = player.makeDecision(dummyState, twoOptions);
         
         // Should return the last option (default behavior on error)
         assertEquals(twoOptions.get(twoOptions.size() - 1), result);

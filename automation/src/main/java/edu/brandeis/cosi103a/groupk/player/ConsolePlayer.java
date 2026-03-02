@@ -47,11 +47,14 @@ public final class ConsolePlayer implements Player {
 
     @Override
     public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+        // validate inputs early so callers can't accidentally pass null
+        Objects.requireNonNull(state, "GameState must not be null");
+        Objects.requireNonNull(options, "options list must not be null");
         if (options.isEmpty()) {
             throw new IllegalStateException("No options");
         }
-        // Stub: return last option (typically EndPhase) so harness runs with skeleton players.
-        // Announce phase
+
+        // Announce phase and show hand
         try {
             output.append("\n=== " + state.phase().toString() + " Phase ===\n");
             output.append("\n=== Your Hand: ===\n");
@@ -82,7 +85,12 @@ public final class ConsolePlayer implements Player {
             }
             return options.get(choice - 1);
         } catch (Exception e) {
-            System.err.println("Error reading input: " + e.getMessage());
+            // write error message to the injected output so tests can observe it
+            try {
+                output.append("Error reading input: ").append(e.getMessage()).append("\n");
+            } catch (Exception ignore) {
+                // ignore secondary errors while reporting
+            }
             return options.get(options.size() - 1); // default to last option (e.g. EndPhase) on error
         }
     }
