@@ -98,7 +98,6 @@ final class PhaseRunner {
         eventLogger.accept(player.getName() + " enters MONEY phase.");
         ArrayList<Card> hand = currentPlayerState.getHand();
         while (true) {
-            if (hand.isEmpty()) break;
             ImmutableList.Builder<Decision> options = ImmutableList.builder();
             for (Card c : hand) {
                 if (c.type().category() == Card.Type.Category.MONEY) {
