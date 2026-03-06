@@ -7,6 +7,7 @@ import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
 import edu.brandeis.cosi.atg.state.PlayerResult;
 import edu.brandeis.cosi103a.groupk.player.ConsolePlayer;
+import edu.brandeis.cosi103a.groupk.player.NewAutomatedPlayer;
 
 import java.io.InputStreamReader;
 import java.util.Scanner;
@@ -101,6 +102,8 @@ public final class GameHarness {
                     players.add(new ConsolePlayer(name, new InputStreamReader(System.in), System.out));
                 } else if(type.equals("robot")) {
                     players.add(new BigMoneyPlayer(name));
+                } else if(type.equals("probot")) {
+                    players.add(new NewAutomatedPlayer(name));
                 } else {
                     throw new IllegalArgumentException("Player type must be either \"human\" or \"robot\".");
                 }
@@ -147,12 +150,14 @@ public final class GameHarness {
      */
     private static String getPlayer(Scanner console, String firstOrSecond) {
         while (true) {
-            System.out.println("Would you like the " + firstOrSecond + " player to be human(h) or robot(r)?");
+            System.out.println("Would you like the " + firstOrSecond + " player to be human(h), or robot(r), or probot(p)?");
             String input = console.next();
             if (input.equalsIgnoreCase("h")) {
                 return "human";
             } else if (input.equalsIgnoreCase("r")) {
                 return "robot";
+            } else if (input.equalsIgnoreCase("p")){
+                return "probot";
             } else {
                 System.out.println("Please respond with either \"h\" for a human player or \"r\" for a robot.");
             }

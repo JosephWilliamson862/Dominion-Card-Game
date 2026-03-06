@@ -18,7 +18,6 @@ final class VictoryPointCalculator {
         for (Card card : allCards) {
             if (card.type().category() == Card.Type.Category.VICTORY) {
                 score += card.type().value();
-                System.out.println("Adding " + card.type().value() + " VP for " + card.type());
             }
         }
         return score;
