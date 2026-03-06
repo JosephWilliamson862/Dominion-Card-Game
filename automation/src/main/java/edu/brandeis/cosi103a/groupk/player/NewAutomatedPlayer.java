@@ -9,6 +9,7 @@ import edu.brandeis.cosi.atg.decisions.Decision;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi.atg.decisions.PlayCardDecision;
+import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
 
 /**
  * Automated {@link Player} that follows the "Big Money" strategy for
@@ -37,6 +38,8 @@ public final class NewAutomatedPlayer implements Player {
     private int evergreenCount;
     private int codeCount;
     private int frameworkCount; // Track FRAMEWORKs to avoid losing by buying the last one
+    private int dogeCount;
+    private int bugsGiven;
 
     /**
      * Creates a NewAutomatedPlayer with the given name and strategy.
@@ -96,6 +99,7 @@ public final class NewAutomatedPlayer implements Player {
                     }
                     if (firstAction == null) {
                         firstAction = action;
+                        bugsGiven++; // this means we played an evergreen test
                     }
                 }
             }
@@ -107,6 +111,7 @@ public final class NewAutomatedPlayer implements Player {
 
         BuyDecision buyFramework = buyFramework(options);
         if (buyFramework != null) {
+            frameworkCount++; // track frameworks
             return buyFramework;
         }
 
@@ -116,6 +121,14 @@ public final class NewAutomatedPlayer implements Player {
             if (eth != null) {
                 ethereumCount++;
                 return eth;
+            }
+        }
+
+        if (dogeCount < 2) {
+            BuyDecision dge = findAndBuyCard(options, Card.Type.DOGECOIN);
+            if (dge != null) {
+                dogeCount++;
+                return dge;
             }
         }
 
@@ -134,16 +147,19 @@ public final class NewAutomatedPlayer implements Player {
             codeCount++;
             return code;
         }
-
-        return options.get(-1); // end phase if we can't buy anything good
+        for (Decision d : options) {
+            if (d instanceof EndPhaseDecision end) {
+                return end; // dont want to buy anything bad
+            }
+        }
+        System.out.println("what??");
+        return options.get(options.size() - 1); // last option in case
     }
 
     private BuyDecision buyFramework(ImmutableList<Decision> options) {
         long frameworkLeft = countCardType(options, Card.Type.FRAMEWORK);
 
-        if (frameworkLeft == 1 && frameworkCount < 4) {
-            // 7 bugs override one framework that we haven't been able to buy; this avoids
-            // ties too
+        if (frameworkLeft == 1 && frameworkCount < 4 && bugsGiven > 7) {
             return findAndBuyCard(options, Card.Type.MODULE, Card.Type.METHOD);
         } else {
             // buy frameworks if not "losing"
