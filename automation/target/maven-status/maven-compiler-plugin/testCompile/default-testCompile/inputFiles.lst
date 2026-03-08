@@ -1,5 +1,7 @@
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/harness/GameHarnessTest.java
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/engine/TurnStateTest.java
+/workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/player/NetworkPlayerClientTest.java
+/workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/player/StubPlayerServerConnection.java
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/engine/testutils/BuyingDummyPlayer.java
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/engine/ScorerTest.java
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/engine/GameStateBuilderTest.java
@@ -11,3 +13,4 @@
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/engine/PlayerStateTest.java
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/engine/CardEffectHandlerTest.java
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/player/ConsolePlayerTest.java
+/workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/server/PlayerServerControllerTest.java

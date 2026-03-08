@@ -1,0 +1,135 @@
+package edu.brandeis.cosi103a.groupk.server;
+
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import edu.brandeis.cosi.atg.decisions.Decision;
+import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
+import edu.brandeis.cosi.atg.player.Player;
+import edu.brandeis.cosi.atg.state.GameState;
+import edu.brandeis.cosi.atg.state.Hand;
+import edu.brandeis.cosi.atg.state.CardStacks;
+import edu.brandeis.cosi103a.groupk.player.wire.DecisionRequest;
+import edu.brandeis.cosi103a.groupk.player.wire.WireJson;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.Optional;
+
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+/**
+ * Unit tests for {@link PlayerServerController}.
+ */
+@RunWith(SpringRunner.class)
+@WebMvcTest(PlayerServerController.class)
+public class PlayerServerControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
+    private PlayerRegistry playerRegistry;
+
+    private static GameState minimalState() {
+        Hand hand = new Hand(ImmutableList.of(), ImmutableList.of());
+        CardStacks stacks = new CardStacks(ImmutableMap.of());
+        return new GameState("Test", hand, GameState.TurnPhase.ACTION, 1, 0, 1, stacks);
+    }
+
+    @Before
+    public void setUp() {
+        // Reset any state if needed
+    }
+
+    @Test
+    public void decideReturns200AndDecisionWhenPlayerFound() throws Exception {
+        EndPhaseDecision decision = new EndPhaseDecision(GameState.TurnPhase.ACTION);
+        ImmutableList<Decision> options = ImmutableList.of(decision);
+        DecisionRequest request = new DecisionRequest(minimalState(), options, null, "player-uuid-1");
+        Player mockPlayer = new Player() {
+            @Override
+            public String getName() { return "Mock"; }
+            @Override
+            public Decision makeDecision(GameState state, com.google.common.collect.ImmutableList<Decision> opts) {
+                return opts.get(0);
+            }
+        };
+        when(playerRegistry.get("player-uuid-1")).thenReturn(Optional.of(mockPlayer));
+
+        String body = WireJson.objectMapper().writeValueAsString(request);
+
+        mockMvc.perform(post("/decide")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.decision").exists());
+    }
+
+    @Test
+    public void decideReturns404WhenPlayerNotFound() throws Exception {
+        when(playerRegistry.get(anyString())).thenReturn(Optional.empty());
+        DecisionRequest request = new DecisionRequest(
+                minimalState(),
+                ImmutableList.of(new EndPhaseDecision(GameState.TurnPhase.ACTION)),
+                null,
+                "unknown-uuid");
+        String body = WireJson.objectMapper().writeValueAsString(request);
+
+        mockMvc.perform(post("/decide")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void decideReturns400WhenBodyInvalid() throws Exception {
+        mockMvc.perform(post("/decide")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void logEventReturns200WithEmptyBodyWhenPlayerFound() throws Exception {
+        Player mockPlayer = new Player() {
+            @Override
+            public String getName() { return "Mock"; }
+            @Override
+            public Decision makeDecision(GameState state, com.google.common.collect.ImmutableList<Decision> opts) {
+                return opts.isEmpty() ? null : opts.get(0);
+            }
+        };
+        when(playerRegistry.get("player-uuid-1")).thenReturn(Optional.of(mockPlayer));
+        String body = WireJson.objectMapper().writeValueAsString(
+                new edu.brandeis.cosi103a.groupk.player.wire.LogEventRequest(minimalState(), "event", "player-uuid-1"));
+
+        mockMvc.perform(post("/log-event")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(content().string(""));
+    }
+
+    @Test
+    public void logEventReturns404WhenPlayerNotFound() throws Exception {
+        when(playerRegistry.get(anyString())).thenReturn(Optional.empty());
+        String body = WireJson.objectMapper().writeValueAsString(
+                new edu.brandeis.cosi103a.groupk.player.wire.LogEventRequest(minimalState(), "event", "unknown-uuid"));
+
+        mockMvc.perform(post("/log-event")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isNotFound());
+    }
+}
