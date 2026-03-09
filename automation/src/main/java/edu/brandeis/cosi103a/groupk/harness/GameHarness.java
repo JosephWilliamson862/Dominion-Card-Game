@@ -8,7 +8,6 @@ import edu.brandeis.cosi.atg.state.GameResult;
 import edu.brandeis.cosi.atg.state.PlayerResult;
 import edu.brandeis.cosi103a.groupk.player.ConsolePlayer;
 import edu.brandeis.cosi103a.groupk.player.NewAutomatedPlayer;
-import edu.brandeis.cosi103a.groupk.player.BigMoneyPlayer.BigMoneyStrategy;
 
 import java.io.InputStreamReader;
 import java.util.Scanner;
@@ -102,7 +101,7 @@ public final class GameHarness {
                 if(type.equals("human")) {
                     players.add(new ConsolePlayer(name, new InputStreamReader(System.in), System.out));
                 } else if(type.equals("robot")) {
-                    players.add(new BigMoneyPlayer(name, BigMoneyPlayer.BigMoneyStrategy.EXPECTED_VALUE));
+                    players.add(new BigMoneyPlayer(name));
                 } else if(type.equals("probot")) {
                     players.add(new NewAutomatedPlayer(name));
                 } else {

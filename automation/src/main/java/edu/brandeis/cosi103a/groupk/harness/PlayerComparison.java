@@ -12,7 +12,8 @@ import java.util.List;
 
 /**
  * Compares BigMoneyPlayer against NewAutomatedPlayer by running 200 games
- * (100 with each player going first) and displaying win percentages.
+ * (100 with each player going first) and displaying win percentages. Will be useful in the future for
+ * testing as we add more players and attempt to improve
  */
 public class PlayerComparison {
     
@@ -60,11 +61,11 @@ public class PlayerComparison {
         List<Player> players = new ArrayList<>();
         
         if (BIG_MONEY_NAME.equals(firstPlayerType)) {
-            players.add(new BigMoneyPlayer(BIG_MONEY_NAME, BigMoneyStrategy.BASIC));
+            players.add(new BigMoneyPlayer(BIG_MONEY_NAME));
             players.add(new NewAutomatedPlayer(NEW_AUTOMATED_NAME));
         } else {
             players.add(new NewAutomatedPlayer(NEW_AUTOMATED_NAME));
-            players.add(new BigMoneyPlayer(BIG_MONEY_NAME, BigMoneyStrategy.BASIC));
+            players.add(new BigMoneyPlayer(BIG_MONEY_NAME));
         }
         
         try {

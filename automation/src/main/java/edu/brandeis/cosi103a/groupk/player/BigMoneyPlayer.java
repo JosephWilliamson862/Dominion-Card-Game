@@ -141,8 +141,7 @@ public final class BigMoneyPlayer implements Player {
         }
 
         if (bestMoneyBuy != null) {
-            frameworkCountdown++;
-            System.out.println("framework countdown: " + frameworkCountdown);
+
             return bestMoneyBuy;
         }
 
@@ -162,10 +161,11 @@ public final class BigMoneyPlayer implements Player {
                 .map(d -> ((BuyDecision) d).cardType())
                 .anyMatch(t -> t == Card.Type.BITCOIN || t == Card.Type.ETHEREUM);
 
-        if (!hasHighValueMoney || frameworkCountdown > 8) { // lets buy 8 peices of money before any frames
+        if (!hasHighValueMoney || frameworkCountdown > 7) { // lets buy 7 peices of money before any frames
             return basicDecision(options);
         }
-
+        frameworkCountdown++;
+        System.out.println("framework countdown: " + frameworkCountdown);
         BuyDecision bestMoneyBuy = null;
         int bestMoneyValue = -1;
 
