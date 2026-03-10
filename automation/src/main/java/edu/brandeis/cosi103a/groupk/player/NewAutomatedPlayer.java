@@ -89,7 +89,7 @@ public final class NewAutomatedPlayer implements Player {
      * METHOD cards instead, falling back to EXPECTED_VALUE logic otherwise.
      */
     private Decision decision(ImmutableList<Decision> options) {
-        if (options.stream().filter(d -> d instanceof PlayCardDecision).findFirst().isPresent()) {
+        if (options.stream().filter(d -> d instanceof PlayCardEvent).findFirst().isPresent()) {
             PlayCardDecision firstAction = null;
 
             for (Decision d : options) {
