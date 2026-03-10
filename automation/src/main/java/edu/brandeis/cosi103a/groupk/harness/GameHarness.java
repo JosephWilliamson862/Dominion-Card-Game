@@ -8,6 +8,8 @@ import edu.brandeis.cosi103a.groupk.player.NetworkPlayerClient;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
 import edu.brandeis.cosi.atg.state.PlayerResult;
+import edu.brandeis.cosi103a.groupk.player.ConsolePlayer;
+import edu.brandeis.cosi103a.groupk.player.NewAutomatedPlayer;
 
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -104,6 +106,8 @@ public final class GameHarness {
                 players.add(new ConsolePlayer(name, new InputStreamReader(System.in), System.out));
             } else if (type.equals("robot")) {
                 players.add(new BigMoneyPlayer(name));
+            } else if(type.equals("probot")) {
+                    players.add(new NewAutomatedPlayer(name));
             } else if (type.equals("network")) {
                 try {
                     PlayerServerClient serverClient = new PlayerServerClient(baseUrl);
@@ -118,7 +122,7 @@ public final class GameHarness {
                     throw new IllegalArgumentException("Failed to add network player: " + msg + hint, e);
                 }
             } else {
-                throw new IllegalArgumentException("Player type must be \"human\", \"robot\", or \"network\".");
+                throw new IllegalArgumentException("Player type must be \"human\", \"robot\", or \"network\" or \"probot\".");
             }
         }
 
@@ -161,7 +165,7 @@ public final class GameHarness {
      */
     private static String getPlayer(Scanner console, String firstOrSecond) {
         while (true) {
-            System.out.println("Would you like the " + firstOrSecond + " player to be human(h), robot(r), or network(n)?");
+            System.out.println("Would you like the " + firstOrSecond + " player to be human(h), robot(r), probot(p), or network(n)?");
             String input = console.next();
             if (input.equalsIgnoreCase("h")) {
                 return "human";
@@ -188,6 +192,8 @@ public final class GameHarness {
                 return "human";
             } else if (input.equalsIgnoreCase("r")) {
                 return "robot";
+            } else if (input.equalsIgnoreCase("p")){
+                return "probot";
             } else {
                 System.out.println("  Please respond with \"h\" for human or \"r\" for robot.");
             }

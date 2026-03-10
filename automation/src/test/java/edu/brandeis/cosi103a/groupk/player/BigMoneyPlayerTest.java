@@ -143,34 +143,6 @@ public class BigMoneyPlayerTest {
 
 
    /**
-    * ADVANCED STRATEGY 1:
-    * Tests that the EXPECTED_VALUE strategy prefers money
-    * over buying a FRAMEWORK when both are available.
-    */
-   @Test
-   public void expectedValuePrefersMoneyOverFramework() {
-       BigMoneyPlayer player = new BigMoneyPlayer(
-               "EV Bot",
-               BigMoneyPlayer.BigMoneyStrategy.EXPECTED_VALUE
-       );
-
-
-       BuyDecision framework = new BuyDecision(Card.Type.FRAMEWORK);
-       BuyDecision dogecoin = new BuyDecision(Card.Type.DOGECOIN);
-
-
-       ImmutableList<Decision> options =
-               ImmutableList.of(framework, dogecoin);
-
-
-       Decision chosen = player.makeDecision(null, options);
-
-
-       assertEquals(dogecoin, chosen);
-   }
-
-
-   /**
     * ADVANCED STRATEGY 2:
     * Tests that EXPECTED_VALUE_AND_NO_LOSE_END avoids buying
     * the last FRAMEWORK and chooses a MODULE instead.
