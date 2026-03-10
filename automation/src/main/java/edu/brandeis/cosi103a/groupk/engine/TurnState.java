@@ -107,6 +107,10 @@ public final class TurnState {
         this.availableBuys = availableBuys;
     }
 
+    public void addAvailableBuys(int delta) {
+        this.availableBuys += delta;
+    }
+
     void decrementAvailableBuys() {
         this.availableBuys--;
     }
