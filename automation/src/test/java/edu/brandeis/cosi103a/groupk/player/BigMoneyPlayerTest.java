@@ -226,4 +226,98 @@ public class BigMoneyPlayerTest {
 
        assertEquals(endPhase, chosen);
    }
+   @Test
+    public void expectedValueDelaysFrameworkEarlyGame() {
+        BigMoneyPlayer player = new BigMoneyPlayer(
+            "EV Bot",
+            BigMoneyPlayer.BigMoneyStrategy.EXPECTED_VALUE
+        );
+
+        BuyDecision framework = new BuyDecision(Card.Type.FRAMEWORK);
+        BuyDecision bitcoin = new BuyDecision(Card.Type.BITCOIN);
+
+        ImmutableList<Decision> options =
+        ImmutableList.of(framework, bitcoin);
+
+        Decision chosen = player.makeDecision(null, options);
+
+        // Should prefer money early instead of framework
+    assertEquals(bitcoin, chosen);
+    }
+    @Test
+    public void expectedValueEventuallyBuysFramework() {
+        BigMoneyPlayer player = new BigMoneyPlayer(
+            "EV Bot",
+            BigMoneyPlayer.BigMoneyStrategy.EXPECTED_VALUE
+        );
+
+        BuyDecision framework = new BuyDecision(Card.Type.FRAMEWORK);
+        BuyDecision bitcoin = new BuyDecision(Card.Type.BITCOIN);
+
+        ImmutableList<Decision> options =
+        ImmutableList.of(framework, bitcoin);
+
+        Decision chosen = null;
+
+        // Simulate multiple turns
+        for (int i = 0; i < 10; i++) {
+            chosen = player.makeDecision(null, options);
+        }
+
+        // Eventually should switch to framework
+        assertEquals(framework, chosen);
+    }
+    @Test
+    public void expectedValueFallsBackToFrameworkWithoutGoodMoney() {
+        BigMoneyPlayer player = new BigMoneyPlayer(
+            "EV Bot",
+            BigMoneyPlayer.BigMoneyStrategy.EXPECTED_VALUE
+        );
+
+        BuyDecision framework = new BuyDecision(Card.Type.FRAMEWORK);
+        BuyDecision weakMoney = new BuyDecision(Card.Type.BITCOIN); // adjust if needed
+
+        ImmutableList<Decision> options =
+        ImmutableList.of(framework, weakMoney);
+
+        // Force multiple calls to bypass early phase
+        for (int i = 0; i < 10; i++) {
+            player.makeDecision(null, options);
+        }
+
+        Decision chosen = player.makeDecision(null, options);
+
+        assertEquals(framework, chosen);
+    }
+    @Test
+    public void noLoseStrategyAvoidsFrameworkWhenBehind() {
+        BigMoneyPlayer player = new BigMoneyPlayer(
+            "Careful Bot",
+            BigMoneyPlayer.BigMoneyStrategy.EXPECTED_VALUE_AND_NO_LOSE_END
+        );
+
+        BuyDecision framework = new BuyDecision(Card.Type.FRAMEWORK);
+        BuyDecision module = new BuyDecision(Card.Type.MODULE);
+
+        ImmutableList<Decision> options =
+        ImmutableList.of(framework, module);
+
+        Decision chosen = player.makeDecision(null, options);
+
+        assertEquals(module, chosen);
+    }
+    @Test
+        public void basicNeverDelaysFramework() {
+        BigMoneyPlayer player = new BigMoneyPlayer("Basic Bot");
+
+        BuyDecision framework = new BuyDecision(Card.Type.FRAMEWORK);
+        BuyDecision bitcoin = new BuyDecision(Card.Type.BITCOIN);
+
+        ImmutableList<Decision> options =
+        ImmutableList.of(framework, bitcoin);
+
+        Decision chosen = player.makeDecision(null, options);
+
+        assertEquals(framework, chosen);
+    }
 }
