@@ -50,6 +50,18 @@ public final class Supply {
         supply.put(Card.Type.REFACTOR, 10);
         supply.put(Card.Type.CODE_REVIEW, 10);
         supply.put(Card.Type.EVERGREEN_TEST, 10);
+        supply.put(Card.Type.BACKLOG, 10);
+        supply.put(Card.Type.DAILY_SCRUM, 10);
+        supply.put(Card.Type.IPO, 10);
+        supply.put(Card.Type.HACK, 10);
+        supply.put(Card.Type.MONITORING, 10);
+        supply.put(Card.Type.TECH_DEBT, 10);
+        supply.put(Card.Type.PARALLELIZATION, 10);
+        supply.put(Card.Type.SPRINT_PLANNING, 10);
+        supply.put(Card.Type.MERGE_CONFLICT, 10);
+        supply.put(Card.Type.RANSOMWARE, 10);
+        supply.put(Card.Type.DEPLOYMENT_PIPELINE, 10);
+        supply.put(Card.Type.UNIT_TEST, 10);
     }
 
     /**
@@ -101,6 +113,16 @@ public final class Supply {
      */
     boolean isFrameworkPileEmpty() {
         return supply.getOrDefault(Card.Type.FRAMEWORK, 0) <= 0;
+    }
+
+    public int getEmptyPileCount() {
+        int emptyPiles = 0;
+        for (Card.Type cardType : Card.Type.values()) {
+            if (supply.containsKey(cardType) && supply.getOrDefault(cardType, 0) == 0) {
+                emptyPiles++;
+            }
+        }
+        return emptyPiles;
     }
 
     /**

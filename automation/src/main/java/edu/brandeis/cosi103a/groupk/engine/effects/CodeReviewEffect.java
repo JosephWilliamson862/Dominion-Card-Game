@@ -15,7 +15,7 @@ import java.util.List;
 final class CodeReviewEffect implements ActionCardEffect {
 
     @Override
-    public void apply(Player player, TurnState turnState,
+    public void apply(List<Player> players, TurnState turnState,
                       List<PlayerState> playerStates, int currentIdx) {
         turnState.addAvailableActions(2);
         playerStates.get(currentIdx).drawCards(1);

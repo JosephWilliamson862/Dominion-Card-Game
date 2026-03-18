@@ -1,12 +1,15 @@
 package edu.brandeis.cosi103a.groupk.player;
 
 import java.util.Random;
+import java.util.Optional;
 
 import com.google.common.collect.ImmutableList;
 
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.decisions.BuyDecision;
 import edu.brandeis.cosi.atg.decisions.Decision;
+import edu.brandeis.cosi.atg.event.Event;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 
@@ -72,7 +75,9 @@ public final class BigMoneyPlayer implements Player {
     }
 
     @Override
-    public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+    public Decision makeDecision(GameState state,
+            ImmutableList<Decision> options,
+            Optional<Event> reason) {
         if (options.isEmpty()) {
             throw new IllegalStateException("No options");
         }
@@ -82,6 +87,16 @@ public final class BigMoneyPlayer implements Player {
             case EXPECTED_VALUE -> expectedValueDecision(options);
             case EXPECTED_VALUE_AND_NO_LOSE_END -> expectedValueNoLoseDecision(options);
         };
+    }
+
+    public Decision makeDecision(GameState state,
+                                 ImmutableList<Decision> options) {
+        return makeDecision(state, options, Optional.empty());
+    }
+
+    @Override
+    public Optional<GameObserver> getObserver() {
+        return Optional.empty();
     }
 
     /**

@@ -4,6 +4,8 @@ import com.google.common.collect.ImmutableList;
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.decisions.Decision;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
+import edu.brandeis.cosi.atg.event.Event;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi103a.groupk.engine.effects.CardEffectHandler;
@@ -12,6 +14,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 import static org.junit.Assert.*;
@@ -29,8 +32,15 @@ public class CardEffectHandlerTest {
         }
 
         @Override
-        public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+        public Decision makeDecision(GameState state,
+                                     ImmutableList<Decision> options,
+                                     Optional<Event> reason) {
             return options.get(0);
+        }
+
+        @Override
+        public Optional<GameObserver> getObserver() {
+            return Optional.empty();
         }
     };
 
@@ -75,11 +85,12 @@ public class CardEffectHandlerTest {
 
         List<PlayerState> states = new ArrayList<>();
         states.add(ps);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
         int actionsBefore = turnState.getAvailableActions(); // 1
 
         Card codeReview = new Card(Card.Type.CODE_REVIEW, 9999);
-        handler.applyEffect(codeReview, FIRST_OPTION_PLAYER, turnState, states, 0);
+        handler.applyEffect(codeReview, players, turnState, states, 0);
 
         assertEquals(actionsBefore + 2, turnState.getAvailableActions());
         // The card from discard should have been drawn to hand
@@ -100,12 +111,13 @@ public class CardEffectHandlerTest {
         List<PlayerState> states = new ArrayList<>();
         states.add(current);
         states.add(opponent);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER);
 
         int opponentCardsBefore = opponent.getAllCards().size(); // 0
         int bugsBefore = supply.getCount(Card.Type.BUG);
 
         Card evergreenTest = new Card(Card.Type.EVERGREEN_TEST, 9998);
-        handler.applyEffect(evergreenTest, FIRST_OPTION_PLAYER, turnState, states, 0);
+        handler.applyEffect(evergreenTest, players, turnState, states, 0);
 
         // Current player drew 2 cards
         assertEquals(2, current.getHand().size());
@@ -130,9 +142,10 @@ public class CardEffectHandlerTest {
         List<PlayerState> states = new ArrayList<>();
         states.add(current);
         states.add(opponent);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER);
 
         Card evergreenTest = new Card(Card.Type.EVERGREEN_TEST, 9997);
-        handler.applyEffect(evergreenTest, FIRST_OPTION_PLAYER, turnState, states, 0);
+        handler.applyEffect(evergreenTest, players, turnState, states, 0);
 
         // Current player still drew 2
         assertEquals(2, current.getHand().size());
@@ -150,11 +163,12 @@ public class CardEffectHandlerTest {
 
         List<PlayerState> states = new ArrayList<>();
         states.add(ps);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
         int handBefore = ps.getHand().size(); // 1
 
         Card refactor = new Card(Card.Type.REFACTOR, 9996);
-        handler.applyEffect(refactor, FIRST_OPTION_PLAYER, turnState, states, 0);
+        handler.applyEffect(refactor, players, turnState, states, 0);
 
         // Hand shrinks by 1 (trashed the Bitcoin)
         assertEquals(handBefore - 1, ps.getHand().size());
@@ -171,9 +185,10 @@ public class CardEffectHandlerTest {
 
         List<PlayerState> states = new ArrayList<>();
         states.add(ps);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
         Card refactor = new Card(Card.Type.REFACTOR, 9995);
-        handler.applyEffect(refactor, FIRST_OPTION_PLAYER, turnState, states, 0);
+        handler.applyEffect(refactor, players, turnState, states, 0);
 
         assertEquals(0, ps.getHand().size());
         assertEquals(0, ps.getAllCards().size());
@@ -181,22 +196,30 @@ public class CardEffectHandlerTest {
 
     @Test
     public void refactorWithNoGainableCardsSkipsGain() throws PlayerViolationException {
-        // Exhaust all cards that cost <= 2 (Bitcoin cost=0, Method cost=2, Bug excluded by code)
-        while (supply.isAvailable(Card.Type.BITCOIN)) supply.take(Card.Type.BITCOIN);
-        while (supply.isAvailable(Card.Type.METHOD)) supply.take(Card.Type.METHOD);
-        while (supply.isAvailable(Card.Type.BUG)) supply.take(Card.Type.BUG);
+        // Exhaust all gainable cards at cost <= 2.
+        // Refactor excludes BUG explicitly, so deplete every other eligible type.
+        for (Card.Type type : Card.Type.values()) {
+            if (type == Card.Type.BUG) {
+                continue;
+            }
+            if (type.cost() <= 2) {
+                while (supply.isAvailable(type)) {
+                    supply.take(type);
+                }
+            }
+        }
 
         // Give player a Bitcoin (cost 0) to trash. maxCost = 0 + 2 = 2.
-        // Only cards at cost <= 2: Bitcoin (exhausted), Method (exhausted). Bug is excluded by code.
-        // So no gainable cards.
+        // All non-BUG cards at cost <= 2 are exhausted, so no gainable cards remain.
         Card bitcoin = supply.createStartingCards(Card.Type.BITCOIN, 1).get(0);
         PlayerState ps = playerWithHand(bitcoin);
 
         List<PlayerState> states = new ArrayList<>();
         states.add(ps);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
         Card refactor = new Card(Card.Type.REFACTOR, 9994);
-        handler.applyEffect(refactor, FIRST_OPTION_PLAYER, turnState, states, 0);
+        handler.applyEffect(refactor, players, turnState, states, 0);
 
         // Hand shrinks by 1 (trashed)
         assertEquals(0, ps.getHand().size());
@@ -211,10 +234,11 @@ public class CardEffectHandlerTest {
         PlayerState ps = new PlayerState(new Random(42));
         List<PlayerState> states = new ArrayList<>();
         states.add(ps);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
         // BITCOIN is a money card, not registered in the effect map
         Card bitcoin = new Card(Card.Type.BITCOIN, 9993);
-        handler.applyEffect(bitcoin, FIRST_OPTION_PLAYER, turnState, states, 0);
+        handler.applyEffect(bitcoin, players, turnState, states, 0);
 
         // No crash, no state change
         assertEquals(0, ps.getHand().size());

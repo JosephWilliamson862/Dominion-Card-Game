@@ -50,7 +50,7 @@ final class PhaseRunner {
      * until they run out of actions or choose to end the phase.
      */
     void runActionPhase(Player player, TurnState turnState,
-                        List<PlayerState> playerStates, int currentIdx)
+                        List<Player> players, List<PlayerState> playerStates, int currentIdx)
             throws PlayerViolationException {
         
         eventLogger.accept(player.getName() + " enters ACTION phase.");
@@ -59,7 +59,7 @@ final class PhaseRunner {
             ArrayList<Card> hand = playerStates.get(currentIdx).getHand();
             List<Card> actionCards = new ArrayList<>();
             for (Card c : hand) {
-                if (c.getCategory() == Card.Type.Category.ACTION) {
+                if (c.type().category() == Card.Type.Category.ACTION) {
                     actionCards.add(c);
                 }
             }
@@ -84,7 +84,7 @@ final class PhaseRunner {
                 hand.remove(play.card());
                 turnState.getInPlay().add(play.card());
                 turnState.decrementAvailableActions();
-                cardEffectHandler.applyEffect(play.card(), player, turnState, playerStates, currentIdx);
+                cardEffectHandler.applyEffect(play.card(), players, turnState, playerStates, currentIdx);
             }
         }
     }
@@ -132,10 +132,12 @@ final class PhaseRunner {
             throws PlayerViolationException {
         eventLogger.accept(player.getName() + " enters BUY phase.");
         while (turnState.getAvailableBuys() > 0) {
-            CardStacks buyable = supply.buildCardStacks(turnState.getSpendableMoney());
+            CardStacks buyable = supply.buildCardStacks(
+                    turnState.getSpendableMoney() + turnState.getCardCostReduction());
             ImmutableList.Builder<Decision> options = ImmutableList.builder();
             for (Card.Type t : buyable.getCardTypes()) {
-                if (buyable.getNumAvailable(t) > 0 && t.cost() <= turnState.getSpendableMoney()) {
+                int effectiveCost = Math.max(0, t.cost() - turnState.getCardCostReduction());
+                if (buyable.getNumAvailable(t) > 0 && effectiveCost <= turnState.getSpendableMoney()) {
                     options.add(new BuyDecision(t));
                 }
             }
@@ -150,15 +152,17 @@ final class PhaseRunner {
             if (decision instanceof BuyDecision) {
                 BuyDecision buy = (BuyDecision) decision;
                 Card.Type t = buy.cardType();
-                if (!supply.isAvailable(t) || t.cost() > turnState.getSpendableMoney()) {
+                int effectiveCost = Math.max(0, t.cost() - turnState.getCardCostReduction());
+                if (!supply.isAvailable(t) || effectiveCost > turnState.getSpendableMoney()) {
                     throw new PlayerViolationException("Invalid buy");
                 }
                 Card bought = supply.take(t);
                 if (bought != null) {
-                    eventLogger.accept(player.getName() + " bought card: " + t.name() + " for $" + t.cost() + ".");
+                    eventLogger.accept(player.getName() + " bought card: " + t.name()
+                            + " for $" + effectiveCost + ".");
                     currentPlayerState.addToDiscard(bought);
                 }
-                turnState.subtractSpendableMoney(t.cost());
+                turnState.subtractSpendableMoney(effectiveCost);
                 turnState.decrementAvailableBuys();
                 if (supply.isFrameworkPileEmpty()) {
                     eventLogger.accept("Framework pile is empty! Game will end after this turn.");

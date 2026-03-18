@@ -2,17 +2,18 @@ package edu.brandeis.cosi103a.groupk.player;
 
 import com.google.common.collect.ImmutableList;
 import edu.brandeis.cosi.atg.decisions.Decision;
+import edu.brandeis.cosi.atg.event.Event;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi103a.groupk.player.wire.DecisionRequest;
 import edu.brandeis.cosi103a.groupk.player.wire.DecisionResponse;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * {@link Player} implementation that delegates decisions to a remote player server via HTTP.
- * Implements the current ATG Player API (makeDecision(state, options)); getObserver() will be
- * added when upgrading to atg-api 2.x.
  */
 public final class NetworkPlayerClient implements Player {
 
@@ -37,7 +38,9 @@ public final class NetworkPlayerClient implements Player {
     }
 
     @Override
-    public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+    public Decision makeDecision(GameState state,
+                                 ImmutableList<Decision> options,
+                                 Optional<Event> reason) {
         Objects.requireNonNull(state, "state");
         Objects.requireNonNull(options, "options");
         if (options.isEmpty()) {
@@ -46,7 +49,7 @@ public final class NetworkPlayerClient implements Player {
         DecisionRequest request = new DecisionRequest(
                 state,
                 options,
-                null,  // reason: optional; set when atg-api 2.x
+            reason.orElse(null),
                 connection.getPlayerUuid());
         DecisionResponse response;
         try {
@@ -65,5 +68,14 @@ public final class NetworkPlayerClient implements Player {
             }
         }
         throw new RuntimeException("Player server returned a decision not in the options list");
+    }
+
+    public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+        return makeDecision(state, options, Optional.empty());
+    }
+
+    @Override
+    public Optional<GameObserver> getObserver() {
+        return Optional.empty();
     }
 }

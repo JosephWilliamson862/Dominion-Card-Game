@@ -3,10 +3,13 @@ package edu.brandeis.cosi103a.groupk.engine;
 import com.google.common.collect.ImmutableList;
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.decisions.Decision;
+import edu.brandeis.cosi.atg.event.Event;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 import org.junit.Test;
 
+import java.util.Optional;
 import java.util.Random;
 
 import static org.junit.Assert.*;
@@ -46,8 +49,15 @@ public class GameStateBuilderTest {
             public String getName() { return "TestPlayer"; }
 
             @Override
-            public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+            public Decision makeDecision(GameState state,
+                                         ImmutableList<Decision> options,
+                                         Optional<Event> reason) {
                 throw new UnsupportedOperationException("stub");
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
             }
         };
 

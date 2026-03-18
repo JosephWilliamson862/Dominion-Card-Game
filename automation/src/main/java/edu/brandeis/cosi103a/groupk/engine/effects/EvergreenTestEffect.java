@@ -23,7 +23,7 @@ final class EvergreenTestEffect implements ActionCardEffect {
     }
 
     @Override
-    public void apply(Player player, TurnState turnState,
+    public void apply(List<Player> players, TurnState turnState,
                       List<PlayerState> playerStates, int currentIdx) {
         playerStates.get(currentIdx).drawCards(2);
         for (int p = 0; p < playerStates.size(); p++) {

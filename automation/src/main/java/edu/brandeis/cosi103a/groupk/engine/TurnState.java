@@ -23,6 +23,7 @@ public final class TurnState {
     private int availableActions;
     private int spendableMoney;
     private int availableBuys;
+    private int cardCostReduction;
     private final ArrayList<Card> inPlay;
     private int currentPlayerIndex;
 
@@ -40,12 +41,13 @@ public final class TurnState {
         this.availableActions = 1;
         this.spendableMoney = 0;
         this.availableBuys = 1;
+        this.cardCostReduction = 0;
         this.inPlay.clear();
     }
 
     // --- Getters ---
 
-    GameState.TurnPhase getPhase() {
+    public GameState.TurnPhase getPhase() {
         return phase;
     }
 
@@ -61,11 +63,15 @@ public final class TurnState {
         return availableBuys;
     }
 
+    int getCardCostReduction() {
+        return cardCostReduction;
+    }
+
     /**
      * Returns the mutable list of cards played this turn.
      * Callers may add to or read from this list directly.
      */
-    ArrayList<Card> getInPlay() {
+    public ArrayList<Card> getInPlay() {
         return inPlay;
     }
 
@@ -95,7 +101,7 @@ public final class TurnState {
         this.spendableMoney = spendableMoney;
     }
 
-    void addSpendableMoney(int delta) {
+    public void addSpendableMoney(int delta) {
         this.spendableMoney += delta;
     }
 
@@ -113,6 +119,10 @@ public final class TurnState {
 
     void decrementAvailableBuys() {
         this.availableBuys--;
+    }
+
+    public void addCardCostReduction(int delta) {
+        this.cardCostReduction += delta;
     }
 
     void setCurrentPlayerIndex(int currentPlayerIndex) {

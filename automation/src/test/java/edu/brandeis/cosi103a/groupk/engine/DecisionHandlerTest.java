@@ -7,11 +7,15 @@ import edu.brandeis.cosi.atg.decisions.Decision;
 import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
 import edu.brandeis.cosi.atg.decisions.PlayCardDecision;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
+import edu.brandeis.cosi.atg.event.Event;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.CardStacks;
 import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi.atg.state.Hand;
 import org.junit.Test;
+
+import java.util.Optional;
 
 import static org.junit.Assert.*;
 
@@ -40,8 +44,15 @@ public class DecisionHandlerTest {
             public String getName() { return "Valid"; }
 
             @Override
-            public Decision makeDecision(GameState state, ImmutableList<Decision> opts) {
+            public Decision makeDecision(GameState state,
+                                         ImmutableList<Decision> opts,
+                                         Optional<Event> reason) {
                 return opts.get(0);
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
             }
         };
 
@@ -60,8 +71,15 @@ public class DecisionHandlerTest {
             public String getName() { return "EqualNotSame"; }
 
             @Override
-            public Decision makeDecision(GameState state, ImmutableList<Decision> opts) {
+            public Decision makeDecision(GameState state,
+                                         ImmutableList<Decision> opts,
+                                         Optional<Event> reason) {
                 return new EndPhaseDecision(GameState.TurnPhase.ACTION);
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
             }
         };
 
@@ -78,8 +96,15 @@ public class DecisionHandlerTest {
             public String getName() { return "Null"; }
 
             @Override
-            public Decision makeDecision(GameState state, ImmutableList<Decision> opts) {
+            public Decision makeDecision(GameState state,
+                                         ImmutableList<Decision> opts,
+                                         Optional<Event> reason) {
                 return null;
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
             }
         };
 
@@ -97,8 +122,15 @@ public class DecisionHandlerTest {
             public String getName() { return "Thrower"; }
 
             @Override
-            public Decision makeDecision(GameState state, ImmutableList<Decision> opts) {
+            public Decision makeDecision(GameState state,
+                                         ImmutableList<Decision> opts,
+                                         Optional<Event> reason) {
                 throw cause;
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
             }
         };
 
