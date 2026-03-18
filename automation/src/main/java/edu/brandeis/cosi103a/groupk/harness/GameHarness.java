@@ -173,6 +173,8 @@ public final class GameHarness {
                 return "robot";
             } else if (input.equalsIgnoreCase("n")) {
                 return "network";
+            } else if (input.equalsIgnoreCase("p")) {
+                return "probot";
             } else {
                 System.out.println("Please respond with \"h\" for human, \"r\" for robot, or \"n\" for network.");
             }
