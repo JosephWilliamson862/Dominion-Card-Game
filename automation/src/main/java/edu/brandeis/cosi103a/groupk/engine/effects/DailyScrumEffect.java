@@ -16,7 +16,7 @@ import java.util.List;
 final class DailyScrumEffect implements ActionCardEffect {
 
     @Override
-    public void apply(Player player, TurnState turnState,
+    public void apply(List<Player> players, TurnState turnState,
                       List<PlayerState> playerStates, int currentIdx) {
         PlayerState current = playerStates.get(currentIdx);
         current.drawCards(4);

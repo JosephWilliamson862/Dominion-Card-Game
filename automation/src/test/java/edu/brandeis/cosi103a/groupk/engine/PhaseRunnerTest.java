@@ -7,6 +7,8 @@ import edu.brandeis.cosi.atg.decisions.Decision;
 import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
 import edu.brandeis.cosi.atg.decisions.PlayCardDecision;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
+import edu.brandeis.cosi.atg.event.Event;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi103a.groupk.engine.effects.CardEffectHandler;
@@ -15,6 +17,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 import static org.junit.Assert.*;
@@ -61,8 +64,15 @@ public class PhaseRunnerTest {
             }
 
             @Override
-            public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+            public Decision makeDecision(GameState state,
+                                         ImmutableList<Decision> options,
+                                         Optional<Event> reason) {
                 return options.get(options.size() - 1);
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
             }
         };
 
@@ -70,7 +80,7 @@ public class PhaseRunnerTest {
         List<PlayerState> states = new ArrayList<>();
         states.add(current);
 
-        phaseRunner.runActionPhase(endPhasePlayer, turnState, states, 0);
+        phaseRunner.runActionPhase(endPhasePlayer, turnState, List.of(endPhasePlayer), states, 0);
 
         assertEquals(1, turnState.getAvailableActions());
         assertTrue(turnState.getInPlay().isEmpty());
@@ -91,7 +101,9 @@ public class PhaseRunnerTest {
             }
 
             @Override
-            public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+            public Decision makeDecision(GameState state,
+                                         ImmutableList<Decision> options,
+                                         Optional<Event> reason) {
                 for (Decision option : options) {
                     if (option instanceof PlayCardDecision) {
                         return option;
@@ -104,9 +116,14 @@ public class PhaseRunnerTest {
                 }
                 throw new IllegalStateException("No action or end-phase decision available.");
             }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
+            }
         };
 
-        phaseRunner.runActionPhase(playActionThenEnd, turnState, states, 0);
+        phaseRunner.runActionPhase(playActionThenEnd, turnState, List.of(playActionThenEnd), states, 0);
 
         assertFalse(current.getHand().contains(codeReview));
         assertTrue(turnState.getInPlay().contains(codeReview));
@@ -125,13 +142,20 @@ public class PhaseRunnerTest {
             }
 
             @Override
-            public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+            public Decision makeDecision(GameState state,
+                                         ImmutableList<Decision> options,
+                                         Optional<Event> reason) {
                 for (Decision option : options) {
                     if (option instanceof PlayCardDecision) {
                         return option;
                     }
                 }
                 return options.get(options.size() - 1);
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
             }
         };
 
@@ -155,7 +179,9 @@ public class PhaseRunnerTest {
             }
 
             @Override
-            public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+            public Decision makeDecision(GameState state,
+                                         ImmutableList<Decision> options,
+                                         Optional<Event> reason) {
                 decisionsMade[0]++;
                 for (Decision option : options) {
                     if (option instanceof PlayCardDecision) {
@@ -168,6 +194,11 @@ public class PhaseRunnerTest {
                     }
                 }
                 throw new IllegalStateException("Expected end-phase option.");
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
             }
         };
 
@@ -187,13 +218,20 @@ public class PhaseRunnerTest {
             }
 
             @Override
-            public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+            public Decision makeDecision(GameState state,
+                                         ImmutableList<Decision> options,
+                                         Optional<Event> reason) {
                 for (Decision option : options) {
                     if (option instanceof BuyDecision) {
                         return option;
                     }
                 }
                 return options.get(options.size() - 1);
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
             }
         };
 
@@ -223,7 +261,9 @@ public class PhaseRunnerTest {
             }
 
             @Override
-            public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+            public Decision makeDecision(GameState state,
+                                         ImmutableList<Decision> options,
+                                         Optional<Event> reason) {
                 for (Decision option : options) {
                     if (option instanceof BuyDecision
                             && ((BuyDecision) option).cardType() == Card.Type.FRAMEWORK) {
@@ -231,6 +271,11 @@ public class PhaseRunnerTest {
                     }
                 }
                 throw new IllegalStateException("Expected Framework buy option.");
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
             }
         };
 

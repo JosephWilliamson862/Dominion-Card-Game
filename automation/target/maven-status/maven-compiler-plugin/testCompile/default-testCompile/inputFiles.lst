@@ -9,8 +9,9 @@
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/engine/SupplyTest.java
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/engine/DecisionHandlerTest.java
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/player/BigMoneyPlayerTest.java
+/workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/player/NewAutomatedPlayerTest.java
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/engine/PhaseRunnerTest.java
-/workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/engine/PlayerStateTest.java
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/engine/CardEffectHandlerTest.java
+/workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/engine/PlayerStateTest.java
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/player/ConsolePlayerTest.java
 /workspaces/group-k/automation/src/test/java/edu/brandeis/cosi103a/groupk/server/PlayerServerControllerTest.java

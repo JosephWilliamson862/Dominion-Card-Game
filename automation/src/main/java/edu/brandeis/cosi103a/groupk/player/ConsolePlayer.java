@@ -5,10 +5,13 @@ import com.google.common.collect.ImmutableList;
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.decisions.Decision;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
+import edu.brandeis.cosi.atg.event.Event;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 
 import java.util.Objects;
+import java.util.Optional;
 import java.io.Reader;
 
 /**
@@ -46,7 +49,9 @@ public final class ConsolePlayer implements Player {
     }
 
     @Override
-    public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+    public Decision makeDecision(GameState state,
+                                 ImmutableList<Decision> options,
+                                 Optional<Event> reason) {
         // validate inputs early so callers can't accidentally pass null
         Objects.requireNonNull(state, "GameState must not be null");
         Objects.requireNonNull(options, "options list must not be null");
@@ -93,5 +98,14 @@ public final class ConsolePlayer implements Player {
             }
             return options.get(options.size() - 1); // default to last option (e.g. EndPhase) on error
         }
+    }
+
+    public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+        return makeDecision(state, options, Optional.empty());
+    }
+
+    @Override
+    public Optional<GameObserver> getObserver() {
+        return Optional.empty();
     }
 }

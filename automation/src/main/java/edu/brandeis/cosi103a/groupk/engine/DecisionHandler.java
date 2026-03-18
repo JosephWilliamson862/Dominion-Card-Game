@@ -9,6 +9,8 @@ import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 
+import java.util.Optional;
+
 /**
  * Wraps the interaction with a {@link Player}: calls
  * {@link Player#makeDecision(GameState, ImmutableList)}, catches exceptions,
@@ -34,7 +36,7 @@ public final class DecisionHandler {
             throws PlayerViolationException {
         Decision decision;
         try {
-            decision = player.makeDecision(state, options);
+            decision = player.makeDecision(state, options, Optional.empty());
         } catch (Exception e) {
             throw new PlayerViolationException("Player threw from makeDecision: forfeits game.", e);
         }

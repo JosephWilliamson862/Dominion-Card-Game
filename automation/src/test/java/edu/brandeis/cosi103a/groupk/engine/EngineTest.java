@@ -4,6 +4,8 @@ import com.google.common.collect.ImmutableList;
 import edu.brandeis.cosi103a.groupk.engine.testutils.BuyingDummyPlayer;
 import edu.brandeis.cosi.atg.decisions.Decision;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
+import edu.brandeis.cosi.atg.event.Event;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
 import edu.brandeis.cosi.atg.state.GameState;
@@ -12,6 +14,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.Assert.*;
 
@@ -37,11 +40,18 @@ public class EngineTest {
         }
 
         @Override
-        public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+        public Decision makeDecision(GameState state,
+                                     ImmutableList<Decision> options,
+                                     Optional<Event> reason) {
             if (options.isEmpty()) {
                 throw new IllegalStateException("No options");
             }
             return options.get(0);
+        }
+
+        @Override
+        public Optional<GameObserver> getObserver() {
+            return Optional.empty();
         }
     }
 
@@ -61,11 +71,18 @@ public class EngineTest {
         }
 
         @Override
-        public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+        public Decision makeDecision(GameState state,
+                                     ImmutableList<Decision> options,
+                                     Optional<Event> reason) {
             if (options.isEmpty()) {
                 throw new IllegalStateException("No options");
             }
             return options.get(options.size() - 1);
+        }
+
+        @Override
+        public Optional<GameObserver> getObserver() {
+            return Optional.empty();
         }
     }
 
@@ -79,8 +96,15 @@ public class EngineTest {
         }
 
         @Override
-        public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+        public Decision makeDecision(GameState state,
+                                     ImmutableList<Decision> options,
+                                     Optional<Event> reason) {
             return new edu.brandeis.cosi.atg.decisions.EndPhaseDecision(edu.brandeis.cosi.atg.state.GameState.TurnPhase.ACTION);
+        }
+
+        @Override
+        public Optional<GameObserver> getObserver() {
+            return Optional.empty();
         }
     }
 
@@ -94,8 +118,15 @@ public class EngineTest {
         }
 
         @Override
-        public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+        public Decision makeDecision(GameState state,
+                                     ImmutableList<Decision> options,
+                                     Optional<Event> reason) {
             return null;
+        }
+
+        @Override
+        public Optional<GameObserver> getObserver() {
+            return Optional.empty();
         }
     }
 
@@ -109,8 +140,15 @@ public class EngineTest {
         }
 
         @Override
-        public Decision makeDecision(GameState state, ImmutableList<Decision> options) {
+        public Decision makeDecision(GameState state,
+                                     ImmutableList<Decision> options,
+                                     Optional<Event> reason) {
             throw new RuntimeException("test exception");
+        }
+
+        @Override
+        public Optional<GameObserver> getObserver() {
+            return Optional.empty();
         }
     }
 

@@ -13,6 +13,7 @@ import edu.brandeis.cosi103a.groupk.engine.Supply;
 import edu.brandeis.cosi103a.groupk.engine.TurnState;
 
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -30,11 +31,35 @@ public final class CardEffectHandler {
 
     public CardEffectHandler(Supply supply, DecisionHandler decisionHandler,
                       GameStateBuilder stateBuilder) {
-        this.effects = Map.of(
-                Card.Type.CODE_REVIEW, new CodeReviewEffect(),
-                Card.Type.EVERGREEN_TEST, new EvergreenTestEffect(supply),
-                Card.Type.REFACTOR, new RefactorEffect(supply, decisionHandler, stateBuilder)
-        );
+        Map<Card.Type, ActionCardEffect> registry = new HashMap<>();
+        EffectResolver resolver = (card, players, turnState, playerStates, currentIdx) -> {
+            ActionCardEffect effect = registry.get(card.type());
+            if (effect != null) {
+            effect.apply(players, turnState, playerStates, currentIdx);
+            }
+        };
+
+        registry.put(Card.Type.BACKLOG, new BacklogEffect(decisionHandler, stateBuilder, supply));
+        registry.put(Card.Type.DAILY_SCRUM, new DailyScrumEffect());
+        registry.put(Card.Type.IPO, new IpoEffect());
+        registry.put(Card.Type.HACK, new HackEffect(decisionHandler, stateBuilder, supply));
+        registry.put(Card.Type.MONITORING, new MonitoringEffect());
+        registry.put(Card.Type.TECH_DEBT, new TechDebtEffect(decisionHandler, stateBuilder, supply));
+        registry.put(Card.Type.REFACTOR, new RefactorEffect(supply, decisionHandler, stateBuilder));
+        registry.put(Card.Type.PARALLELIZATION,
+            new ParallelizationEffect(decisionHandler, stateBuilder, supply, resolver));
+        registry.put(Card.Type.CODE_REVIEW, new CodeReviewEffect());
+        registry.put(Card.Type.EVERGREEN_TEST,
+            new EvergreenTestEffectV2(supply, decisionHandler, stateBuilder));
+        registry.put(Card.Type.SPRINT_PLANNING, new SprintPlanningEffect());
+        registry.put(Card.Type.MERGE_CONFLICT,
+            new MergeConflictEffect(decisionHandler, stateBuilder, supply));
+        registry.put(Card.Type.RANSOMWARE,
+            new RansomwareEffect(decisionHandler, stateBuilder, supply));
+        registry.put(Card.Type.DEPLOYMENT_PIPELINE, new DeploymentPipelineEffect());
+        registry.put(Card.Type.UNIT_TEST, new UnitTestEffect(decisionHandler, stateBuilder, supply));
+
+        this.effects = Map.copyOf(registry);
     }
 
     /**
@@ -55,13 +80,21 @@ public final class CardEffectHandler {
      * @param currentIdx   index of the current player
      * @throws PlayerViolationException if the player makes an invalid decision during an effect
      */
-    public void applyEffect(Card card, Player player, TurnState turnState,
+    public void applyEffect(Card card, List<Player> players, TurnState turnState,
                      List<PlayerState> playerStates, int currentIdx)
             throws PlayerViolationException {
         ActionCardEffect effect = effects.get(card.type());
         if (effect != null) {
-            effect.apply(player, turnState, playerStates, currentIdx);
-            eventLogger.accept(player.getName() + " resolved the effect of " + card.type().name() + ".");
+            effect.apply(players, turnState, playerStates, currentIdx);
+            eventLogger.accept(players.get(currentIdx).getName()
+                    + " resolved the effect of " + card.type().name() + ".");
         }
+    }
+
+    @FunctionalInterface
+    interface EffectResolver {
+        void apply(Card card, List<Player> players, TurnState turnState,
+                   List<PlayerState> playerStates, int currentIdx)
+                throws PlayerViolationException;
     }
 }

@@ -4,7 +4,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.guava.GuavaModule;
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.decisions.BuyDecision;
+import edu.brandeis.cosi.atg.decisions.ChooseEffectDecision;
 import edu.brandeis.cosi.atg.decisions.Decision;
+import edu.brandeis.cosi.atg.decisions.DiscardCardDecision;
 import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
 import edu.brandeis.cosi.atg.decisions.GainCardDecision;
 import edu.brandeis.cosi.atg.decisions.PlayCardDecision;
@@ -26,6 +28,8 @@ public final class WireJson {
             .addMixIn(Decision.class, DecisionMixIn.class)
             .addMixIn(EndPhaseDecision.class, DecisionConcreteMixIn.class)
             .addMixIn(BuyDecision.class, DecisionConcreteMixIn.class)
+            .addMixIn(ChooseEffectDecision.class, DecisionConcreteMixIn.class)
+            .addMixIn(DiscardCardDecision.class, DecisionConcreteMixIn.class)
             .addMixIn(GainCardDecision.class, DecisionConcreteMixIn.class)
             .addMixIn(PlayCardDecision.class, DecisionConcreteMixIn.class)
             .addMixIn(TrashCardDecision.class, DecisionConcreteMixIn.class)

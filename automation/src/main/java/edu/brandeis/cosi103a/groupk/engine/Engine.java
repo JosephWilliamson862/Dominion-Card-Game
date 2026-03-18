@@ -118,7 +118,7 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
 
             // ACTION phase
             turnState.reset();
-            phaseRunner.runActionPhase(currentPlayer, turnState, playerStates, currentIdx);
+            phaseRunner.runActionPhase(currentPlayer, turnState, players, playerStates, currentIdx);
 
             // MONEY phase
             turnState.setPhase(GameState.TurnPhase.MONEY);

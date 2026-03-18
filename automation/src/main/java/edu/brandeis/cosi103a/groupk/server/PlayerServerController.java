@@ -46,7 +46,10 @@ public class PlayerServerController {
         }
         Player player = playerOpt.get();
         try {
-            Decision decision = player.makeDecision(request.getState(), request.getOptions());
+            Decision decision = player.makeDecision(
+                    request.getState(),
+                    request.getOptions(),
+                    Optional.empty());
             return ResponseEntity.ok(new DecisionResponse(decision));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();

@@ -20,13 +20,13 @@ interface ActionCardEffect {
     /**
      * Applies this action card's effect.
      *
-     * @param player       the current player (for decision prompts)
+      * @param players      all players
      * @param turnState    the mutable turn state
      * @param playerStates all player states (for cross-player effects)
      * @param currentIdx   index of the current player
      * @throws PlayerViolationException if the player makes an invalid decision during an effect
      */
-    void apply(Player player, TurnState turnState,
+     void apply(List<Player> players, TurnState turnState,
                List<PlayerState> playerStates, int currentIdx)
             throws PlayerViolationException;
 }

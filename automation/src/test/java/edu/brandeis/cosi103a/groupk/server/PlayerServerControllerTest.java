@@ -4,20 +4,21 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import edu.brandeis.cosi.atg.decisions.Decision;
 import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
+import edu.brandeis.cosi.atg.event.Event;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi.atg.state.Hand;
 import edu.brandeis.cosi.atg.state.CardStacks;
 import edu.brandeis.cosi103a.groupk.player.wire.DecisionRequest;
 import edu.brandeis.cosi103a.groupk.player.wire.WireJson;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Optional;
@@ -30,8 +31,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Unit tests for {@link PlayerServerController}.
  */
-@RunWith(SpringRunner.class)
 @WebMvcTest(PlayerServerController.class)
+@Import(AppConfig.class)
 public class PlayerServerControllerTest {
 
     @Autowired
@@ -46,7 +47,7 @@ public class PlayerServerControllerTest {
         return new GameState("Test", hand, GameState.TurnPhase.ACTION, 1, 0, 1, stacks);
     }
 
-    @Before
+    @BeforeEach
     public void setUp() {
         // Reset any state if needed
     }
@@ -60,8 +61,15 @@ public class PlayerServerControllerTest {
             @Override
             public String getName() { return "Mock"; }
             @Override
-            public Decision makeDecision(GameState state, com.google.common.collect.ImmutableList<Decision> opts) {
+            public Decision makeDecision(GameState state,
+                                         com.google.common.collect.ImmutableList<Decision> opts,
+                                         Optional<Event> reason) {
                 return opts.get(0);
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
             }
         };
         when(playerRegistry.get("player-uuid-1")).thenReturn(Optional.of(mockPlayer));
@@ -106,8 +114,15 @@ public class PlayerServerControllerTest {
             @Override
             public String getName() { return "Mock"; }
             @Override
-            public Decision makeDecision(GameState state, com.google.common.collect.ImmutableList<Decision> opts) {
+            public Decision makeDecision(GameState state,
+                                         com.google.common.collect.ImmutableList<Decision> opts,
+                                         Optional<Event> reason) {
                 return opts.isEmpty() ? null : opts.get(0);
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
             }
         };
         when(playerRegistry.get("player-uuid-1")).thenReturn(Optional.of(mockPlayer));

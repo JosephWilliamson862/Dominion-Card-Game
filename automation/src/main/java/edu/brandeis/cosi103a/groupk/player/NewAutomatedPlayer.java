@@ -2,10 +2,13 @@ package edu.brandeis.cosi103a.groupk.player;
 
 import com.google.common.collect.ImmutableList;
 import java.util.Arrays;
+import java.util.Optional;
 
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.decisions.BuyDecision;
 import edu.brandeis.cosi.atg.decisions.Decision;
+import edu.brandeis.cosi.atg.event.Event;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi.atg.decisions.PlayCardDecision;
@@ -72,13 +75,19 @@ public final class NewAutomatedPlayer implements Player {
      */
     @Override
     public Decision makeDecision(GameState state,
-            ImmutableList<Decision> options) {
+            ImmutableList<Decision> options,
+            Optional<Event> reason) {
 
         if (options.isEmpty()) {
             throw new IllegalStateException("No options");
         }
 
         return decision(options);
+    }
+
+    public Decision makeDecision(GameState state,
+                                 ImmutableList<Decision> options) {
+        return makeDecision(state, options, Optional.empty());
     }
 
     /**
@@ -186,5 +195,10 @@ public final class NewAutomatedPlayer implements Player {
                 .map(d -> ((BuyDecision) d).cardType())
                 .filter(t -> t == type)
                 .count();
+    }
+
+    @Override
+    public Optional<GameObserver> getObserver() {
+        return Optional.empty();
     }
 }
