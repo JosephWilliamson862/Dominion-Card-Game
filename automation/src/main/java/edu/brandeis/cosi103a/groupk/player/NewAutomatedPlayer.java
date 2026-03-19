@@ -1,3 +1,5 @@
+/** Automated player with an enhanced strategy beyond basic Big Money: plays action cards and makes smarter buy decisions. */
+
 package edu.brandeis.cosi103a.groupk.player;
 
 import com.google.common.collect.ImmutableList;

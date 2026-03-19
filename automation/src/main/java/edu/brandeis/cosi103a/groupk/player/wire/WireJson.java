@@ -1,3 +1,5 @@
+/** Shared Jackson ObjectMapper factory for the player RPC wire format; registers all mix-ins and the Guava module in one place. */
+
 package edu.brandeis.cosi103a.groupk.player.wire;
 
 import com.fasterxml.jackson.databind.ObjectMapper;

@@ -1,3 +1,5 @@
+/** HTTP implementation of PlayerServerConnection: sends POST /decide and POST /log-event to the player server using Java's HttpClient. */
+
 package edu.brandeis.cosi103a.groupk.player;
 
 import edu.brandeis.cosi103a.groupk.player.wire.DecisionRequest;

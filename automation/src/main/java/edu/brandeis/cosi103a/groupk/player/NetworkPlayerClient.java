@@ -1,3 +1,5 @@
+/** Player implementation that delegates decision-making to a remote player server via HTTP (POST /decide, POST /log-event). */
+
 package edu.brandeis.cosi103a.groupk.player;
 
 import com.google.common.collect.ImmutableList;

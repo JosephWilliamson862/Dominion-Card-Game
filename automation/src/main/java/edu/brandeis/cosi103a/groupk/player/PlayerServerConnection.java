@@ -1,3 +1,5 @@
+/** Interface abstracting communication with the player server, allowing real HTTP or stub implementations in tests. */
+
 package edu.brandeis.cosi103a.groupk.player;
 
 import edu.brandeis.cosi103a.groupk.player.wire.DecisionRequest;
