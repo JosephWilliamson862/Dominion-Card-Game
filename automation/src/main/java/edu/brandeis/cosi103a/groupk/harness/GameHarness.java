@@ -8,7 +8,6 @@ import edu.brandeis.cosi103a.groupk.player.NetworkPlayerClient;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
 import edu.brandeis.cosi.atg.state.PlayerResult;
-import edu.brandeis.cosi103a.groupk.player.ConsolePlayer;
 import edu.brandeis.cosi103a.groupk.player.NewAutomatedPlayer;
 
 import java.io.InputStreamReader;

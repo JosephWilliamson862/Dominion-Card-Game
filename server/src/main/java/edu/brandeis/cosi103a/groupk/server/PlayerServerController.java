@@ -1,3 +1,5 @@
+/** REST controller exposing the player server HTTP API: POST /decide, POST /log-event, GET /players, POST /players. */
+
 package edu.brandeis.cosi103a.groupk.server;
 
 import edu.brandeis.cosi.atg.decisions.Decision;
@@ -52,6 +54,8 @@ public class PlayerServerController {
                     Optional.empty());
             return ResponseEntity.ok(new DecisionResponse(decision));
         } catch (Exception e) {
+            System.err.println("[/decide] Player " + request.getPlayerUuid() + " threw: " + e.getMessage());
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }

@@ -12,7 +12,6 @@
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/wire/DecisionRequest.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/events/TrashCardEvent.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/BacklogEffect.java
-/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/server/PlayerServerController.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/MergeConflictEffect.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/IpoEffect.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/package-info.java
@@ -25,7 +24,6 @@
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/MonitoringEffect.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/EffectUtils.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/package-info.java
-/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/server/App.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/PhaseRunner.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/wire/LogEventRequest.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/TechDebtEffect.java
@@ -37,13 +35,11 @@
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/events/PlayCardEvent.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/events/DiscardCardEvent.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/HackEffect.java
-/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/server/PlayerRegistry.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/DeploymentPipelineEffect.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/wire/DecisionMixIn.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/events/GameStartEvent.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/wire/CardStacksMixIn.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/VictoryPointCalculator.java
-/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/server/AppConfig.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/RefactorEffect.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/DailyScrumEffect.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/harness/PlayerComparison.java
@@ -52,12 +48,12 @@
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/GameStateBuilder.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/CodeReviewEffect.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/Supply.java
-/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/HttpPlayerServerConnection.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/wire/DecisionConcreteMixIn.java
+/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/HttpPlayerServerConnection.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/PlayerServerConnection.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/wire/GameStateMixIn.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/ActionCardEffect.java
-/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/wire/DecisionResponse.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/harness/package-info.java
+/workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/wire/DecisionResponse.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/player/wire/CardMixIn.java
 /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/engine/effects/RansomwareEffect.java

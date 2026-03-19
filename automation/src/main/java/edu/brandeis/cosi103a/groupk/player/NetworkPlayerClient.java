@@ -61,13 +61,16 @@ public final class NetworkPlayerClient implements Player {
             throw new RuntimeException("Player server returned no decision");
         }
         // Engine requires reference equality: return the same object from options, not the deserialized one.
+        // Match by description because ATG API Decision types don't override equals() — two distinct
+        // objects with identical content will not be reference-equal or .equals()-equal.
         Decision chosen = response.getDecision();
+        String chosenDesc = chosen.getDescription();
         for (Decision opt : options) {
-            if (opt.equals(chosen)) {
+            if (opt.getDescription().equals(chosenDesc)) {
                 return opt;
             }
         }
-        throw new RuntimeException("Player server returned a decision not in the options list");
+        throw new RuntimeException("Player server returned a decision not in the options list: " + chosenDesc);
     }
 
     public Decision makeDecision(GameState state, ImmutableList<Decision> options) {

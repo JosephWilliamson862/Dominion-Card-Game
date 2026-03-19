@@ -1,3 +1,5 @@
+/** Entry point for the Spring Boot player server. Start this before running the harness with network players. */
+
 package edu.brandeis.cosi103a.groupk.server;
 
 import org.springframework.boot.SpringApplication;

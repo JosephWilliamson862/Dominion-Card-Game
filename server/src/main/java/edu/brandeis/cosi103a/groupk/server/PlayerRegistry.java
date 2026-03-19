@@ -1,3 +1,5 @@
+/** Thread-safe registry that maps player UUIDs to their backing Player instances for routing server requests. */
+
 package edu.brandeis.cosi103a.groupk.server;
 
 import edu.brandeis.cosi.atg.player.Player;

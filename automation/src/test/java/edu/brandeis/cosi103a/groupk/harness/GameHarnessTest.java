@@ -7,7 +7,6 @@ import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
 import edu.brandeis.cosi.atg.state.PlayerResult;
 import edu.brandeis.cosi103a.groupk.player.BigMoneyPlayer;
-import edu.brandeis.cosi103a.groupk.player.ConsolePlayer;
 import org.junit.Test;
 import java.io.ByteArrayInputStream;
 import java.io.InputStreamReader;
