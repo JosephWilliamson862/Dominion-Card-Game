@@ -1,3 +1,5 @@
+/** Human-driven player that reads decisions interactively from a console input stream and prints prompts to an output stream. */
+
 package edu.brandeis.cosi103a.groupk.player;
 
 import com.google.common.collect.ImmutableList;

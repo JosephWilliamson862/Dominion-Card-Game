@@ -1,3 +1,5 @@
+/** DTO for the POST /log-event request body: carries the game state, the event that occurred, and the player UUID. */
+
 package edu.brandeis.cosi103a.groupk.player.wire;
 
 import com.fasterxml.jackson.annotation.JsonProperty;

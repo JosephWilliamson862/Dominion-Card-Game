@@ -1,3 +1,5 @@
+/** Automated player that follows the Big Money strategy: buy the most expensive treasure and victory cards each turn. */
+
 package edu.brandeis.cosi103a.groupk.player;
 
 import java.util.Random;

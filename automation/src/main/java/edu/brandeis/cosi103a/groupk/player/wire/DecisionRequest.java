@@ -1,3 +1,5 @@
+/** DTO for the POST /decide request body: carries the game state, list of decision options, and the player UUID. */
+
 package edu.brandeis.cosi103a.groupk.player.wire;
 
 import com.fasterxml.jackson.annotation.JsonProperty;

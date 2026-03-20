@@ -1,3 +1,5 @@
+/** Spring configuration that registers the shared WireJson ObjectMapper and PlayerRegistry as beans. */
+
 package edu.brandeis.cosi103a.groupk.server;
 
 import com.fasterxml.jackson.databind.ObjectMapper;

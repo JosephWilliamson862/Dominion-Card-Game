@@ -1,3 +1,11 @@
+/**
+ * Jackson mix-in for the abstract Decision interface. A mix-in lets us attach Jackson annotations
+ * to an ATG API class we don't own (can't modify), by declaring those annotations on this separate
+ * interface and registering it via ObjectMapper.addMixIn. Here it adds @JsonTypeInfo/@JsonSubTypes
+ * so Jackson knows which concrete Decision subclass to instantiate when deserializing the "decision"
+ * field in a DecisionResponse.
+ */
+
 package edu.brandeis.cosi103a.groupk.player.wire;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
