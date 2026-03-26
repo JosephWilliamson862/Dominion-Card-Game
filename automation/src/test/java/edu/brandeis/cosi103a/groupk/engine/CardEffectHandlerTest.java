@@ -2,7 +2,10 @@ package edu.brandeis.cosi103a.groupk.engine;
 
 import com.google.common.collect.ImmutableList;
 import edu.brandeis.cosi.atg.cards.Card;
+import edu.brandeis.cosi.atg.decisions.ChooseEffectDecision;
 import edu.brandeis.cosi.atg.decisions.Decision;
+import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
+import edu.brandeis.cosi.atg.decisions.GainCardDecision;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi.atg.event.Event;
 import edu.brandeis.cosi.atg.event.GameObserver;
@@ -35,6 +38,64 @@ public class CardEffectHandlerTest {
         public Decision makeDecision(GameState state,
                                      ImmutableList<Decision> options,
                                      Optional<Event> reason) {
+            return options.get(0);
+        }
+
+        @Override
+        public Optional<GameObserver> getObserver() {
+            return Optional.empty();
+        }
+    };
+
+    /** Picks {@link EndPhaseDecision} when offered (same instance as in options). */
+    private static final Player END_PHASE_PLAYER = new Player() {
+        @Override
+        public String getName() {
+            return "EndPhasePicker";
+        }
+
+        @Override
+        public Decision makeDecision(GameState state,
+                                     ImmutableList<Decision> options,
+                                     Optional<Event> reason) {
+            for (Decision d : options) {
+                if (d instanceof EndPhaseDecision) {
+                    return d;
+                }
+            }
+            return options.get(0);
+        }
+
+        @Override
+        public Optional<GameObserver> getObserver() {
+            return Optional.empty();
+        }
+    };
+
+    /**
+     * Ransomware victim: choose gain Bug, then accept the {@link GainCardDecision} for BUG.
+     */
+    private static final Player RANSOMWARE_GAIN_BUG_VICTIM = new Player() {
+        @Override
+        public String getName() {
+            return "RansomwareGainBugVictim";
+        }
+
+        @Override
+        public Decision makeDecision(GameState state,
+                                     ImmutableList<Decision> options,
+                                     Optional<Event> reason) {
+            for (Decision d : options) {
+                if (d instanceof ChooseEffectDecision c
+                        && c.effect() == ChooseEffectDecision.Effect.RANSOMWARE_GAIN_BUG) {
+                    return d;
+                }
+            }
+            for (Decision d : options) {
+                if (d instanceof GainCardDecision) {
+                    return d;
+                }
+            }
             return options.get(0);
         }
 
@@ -686,5 +747,255 @@ public class CardEffectHandlerTest {
     
         // Draw effect applied twice: should have drawn 2 cards from discard
         assertEquals(2, current.getHand().size());
+    }
+
+    // --- IPO ---
+
+    @Test
+    public void ipoEffectDrawsTwoAddsActionAndMoney() throws PlayerViolationException {
+        PlayerState current = new PlayerState(new Random(42));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        List<PlayerState> states = List.of(current);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
+
+        handler.applyEffect(new Card(Card.Type.IPO, 9800), players, turnState, states, 0);
+
+        assertEquals(2, current.getHand().size());
+        assertEquals(2, turnState.getAvailableActions());
+        assertEquals(2, turnState.getSpendableMoney());
+    }
+
+    // --- MONITORING ---
+
+    @Test
+    public void monitoringEffectDrawsTwoCards() throws PlayerViolationException {
+        PlayerState current = new PlayerState(new Random(42));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        List<PlayerState> states = List.of(current);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
+
+        handler.applyEffect(new Card(Card.Type.MONITORING, 9801), players, turnState, states, 0);
+
+        assertEquals(2, current.getHand().size());
+    }
+
+    // --- SPRINT_PLANNING ---
+
+    @Test
+    public void sprintPlanningEffectDrawsOneAddsActionAndBuy() throws PlayerViolationException {
+        PlayerState current = new PlayerState(new Random(42));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        List<PlayerState> states = List.of(current);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
+
+        handler.applyEffect(new Card(Card.Type.SPRINT_PLANNING, 9802), players, turnState, states, 0);
+
+        assertEquals(1, current.getHand().size());
+        assertEquals(2, turnState.getAvailableActions());
+        assertEquals(2, turnState.getAvailableBuys());
+    }
+
+    // --- DEPLOYMENT_PIPELINE ---
+
+    @Test
+    public void deploymentPipelineEffectAddsBuyMoneyAndCostReduction() throws PlayerViolationException {
+        PlayerState current = new PlayerState(new Random(42));
+        List<PlayerState> states = List.of(current);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
+
+        handler.applyEffect(new Card(Card.Type.DEPLOYMENT_PIPELINE, 9803), players, turnState, states, 0);
+
+        assertEquals(2, turnState.getAvailableBuys());
+        assertEquals(1, turnState.getSpendableMoney());
+        assertEquals(1, turnState.getCardCostReduction());
+    }
+
+    // --- DAILY_SCRUM ---
+
+    @Test
+    public void dailyScrumEffectDrawsFourBuysOneAndOpponentsDrawOne() throws PlayerViolationException {
+        PlayerState current = new PlayerState(new Random(42));
+        for (int i = 0; i < 4; i++) {
+            current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        }
+        PlayerState opp = new PlayerState(new Random(43));
+        opp.addToDiscard(supply.take(Card.Type.ETHEREUM));
+        List<PlayerState> states = List.of(current, opp);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER);
+
+        handler.applyEffect(new Card(Card.Type.DAILY_SCRUM, 9804), players, turnState, states, 0);
+
+        assertEquals(4, current.getHand().size());
+        assertEquals(2, turnState.getAvailableBuys());
+        assertEquals(1, opp.getHand().size());
+    }
+
+    // --- BACKLOG ---
+
+    @Test
+    public void backlogEffectAddsOneActionWithEmptyHand() throws PlayerViolationException {
+        PlayerState current = new PlayerState(new Random(42));
+        List<PlayerState> states = List.of(current);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
+
+        handler.applyEffect(new Card(Card.Type.BACKLOG, 9810), players, turnState, states, 0);
+
+        assertEquals(2, turnState.getAvailableActions());
+        assertEquals(0, current.getHand().size());
+    }
+
+    @Test
+    public void backlogEffectSkipsDiscardWhenEndPhaseChosen() throws PlayerViolationException {
+        PlayerState current = playerWithHand(supply.take(Card.Type.BITCOIN));
+        int handBefore = current.getHand().size();
+        List<PlayerState> states = List.of(current);
+        List<Player> players = List.of(END_PHASE_PLAYER);
+
+        handler.applyEffect(new Card(Card.Type.BACKLOG, 9811), players, turnState, states, 0);
+
+        assertEquals(2, turnState.getAvailableActions());
+        assertEquals(handBefore, current.getHand().size());
+    }
+
+    @Test
+    public void backlogEffectDiscardsAllThenRedrawsSameCount() throws PlayerViolationException {
+        PlayerState current = new PlayerState(new Random(42));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.drawCards(2);
+        List<PlayerState> states = List.of(current);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
+
+        handler.applyEffect(new Card(Card.Type.BACKLOG, 9812), players, turnState, states, 0);
+
+        assertEquals(2, turnState.getAvailableActions());
+        assertEquals(2, current.getHand().size());
+    }
+
+    // --- TECH_DEBT ---
+
+    @Test
+    public void techDebtEffectWithNoEmptyPilesDrawsAddsActionAndMoney() throws PlayerViolationException {
+        PlayerState current = new PlayerState(new Random(42));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        List<PlayerState> states = List.of(current);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
+
+        handler.applyEffect(new Card(Card.Type.TECH_DEBT, 9820), players, turnState, states, 0);
+
+        assertEquals(1, current.getHand().size());
+        assertEquals(2, turnState.getAvailableActions());
+        assertEquals(1, turnState.getSpendableMoney());
+    }
+
+    @Test
+    public void techDebtEffectForcesDiscardWhenPileEmpty() throws PlayerViolationException {
+        while (supply.isAvailable(Card.Type.REFACTOR)) {
+            supply.take(Card.Type.REFACTOR);
+        }
+        PlayerState current = new PlayerState(new Random(42));
+        for (int i = 0; i < 3; i++) {
+            current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        }
+        current.drawCards(2);
+        // One card remains in deck so TECH_DEBT's draw 1 succeeds before forced discard
+        List<PlayerState> states = List.of(current);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
+
+        handler.applyEffect(new Card(Card.Type.TECH_DEBT, 9821), players, turnState, states, 0);
+
+        assertEquals(2, current.getHand().size());
+        assertEquals(2, turnState.getAvailableActions());
+        assertEquals(1, turnState.getSpendableMoney());
+    }
+
+    // --- MERGE_CONFLICT ---
+
+    @Test
+    public void mergeConflictEffectDoesNothingWithEmptyHand() throws PlayerViolationException {
+        PlayerState current = new PlayerState(new Random(42));
+        List<PlayerState> states = List.of(current);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
+
+        handler.applyEffect(new Card(Card.Type.MERGE_CONFLICT, 9830), players, turnState, states, 0);
+
+        assertEquals(0, current.getHand().size());
+    }
+
+    @Test
+    public void mergeConflictEffectTrashesCostZeroAndDrawsNone() throws PlayerViolationException {
+        Card bitcoin = supply.take(Card.Type.BITCOIN);
+        PlayerState current = playerWithHand(bitcoin);
+        List<PlayerState> states = List.of(current);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
+
+        handler.applyEffect(new Card(Card.Type.MERGE_CONFLICT, 9831), players, turnState, states, 0);
+
+        assertEquals(0, current.getHand().size());
+        assertEquals(0, current.getAllCards().size());
+    }
+
+    @Test
+    public void mergeConflictEffectTrashesCostTwoAndDrawsTwo() throws PlayerViolationException {
+        final Card.Type cost2 = java.util.Arrays.stream(Card.Type.values())
+                .filter(t -> t.cost() == 2 && supply.isAvailable(t))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("No cost-2 card in supply"));
+        Card toTrash = supply.take(cost2);
+        PlayerState current = playerWithHand(toTrash);
+        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+
+        List<PlayerState> states = List.of(current);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER);
+
+        handler.applyEffect(new Card(Card.Type.MERGE_CONFLICT, 9832), players, turnState, states, 0);
+
+        assertEquals(2, current.getHand().size());
+        assertTrue(current.getHand().stream().allMatch(c -> c.type() == Card.Type.BITCOIN));
+    }
+
+    // --- RANSOMWARE (unprotected opponent) ---
+
+    @Test
+    public void ransomwareEffectUnprotectedOpponentDiscardsTwo() throws PlayerViolationException {
+        PlayerState current = new PlayerState(new Random(42));
+        for (int i = 0; i < 3; i++) {
+            current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        }
+        current.drawCards(3);
+        PlayerState opp = new PlayerState(new Random(43));
+        for (int i = 0; i < 4; i++) {
+            opp.addToDiscard(supply.take(Card.Type.BITCOIN));
+        }
+        opp.drawCards(4);
+        List<PlayerState> states = List.of(current, opp);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER);
+
+        handler.applyEffect(new Card(Card.Type.RANSOMWARE, 9840), players, turnState, states, 0);
+
+        assertEquals(3, current.getHand().size());
+        assertEquals(2, opp.getHand().size());
+    }
+
+    @Test
+    public void ransomwareEffectUnprotectedOpponentGainsBug() throws PlayerViolationException {
+        PlayerState current = new PlayerState(new Random(42));
+        for (int i = 0; i < 3; i++) {
+            current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        }
+        current.drawCards(3);
+        PlayerState opp = new PlayerState(new Random(43));
+        int bugsBefore = supply.getCount(Card.Type.BUG);
+        List<PlayerState> states = List.of(current, opp);
+        List<Player> players = List.of(FIRST_OPTION_PLAYER, RANSOMWARE_GAIN_BUG_VICTIM);
+
+        handler.applyEffect(new Card(Card.Type.RANSOMWARE, 9841), players, turnState, states, 0);
+
+        assertEquals(3, current.getHand().size());
+        assertTrue(opp.getAllCards().stream().anyMatch(c -> c.type() == Card.Type.BUG));
+        assertEquals(bugsBefore - 1, supply.getCount(Card.Type.BUG));
     }
 }

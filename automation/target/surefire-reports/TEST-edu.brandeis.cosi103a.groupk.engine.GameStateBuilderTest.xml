@@ -12,7 +12,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="US"/>
     <property name="sun.boot.library.path" value="/usr/local/sdkman/candidates/java/24.0.2-tem/lib"/>
-    <property name="sun.java.command" value="/workspaces/group-k/automation/target/surefire/surefirebooter3454850641050722821.jar /workspaces/group-k/automation/target/surefire 2026-03-26T04-09-21_072-jvmRun1 surefire11486147716520145038tmp surefire_05485946798587414343tmp"/>
+    <property name="sun.java.command" value="/workspaces/group-k/automation/target/surefire/surefirebooter12779552518237703697.jar /workspaces/group-k/automation/target/surefire 2026-03-26T04-28-49_709-jvmRun1 surefire18403863616777373238tmp surefire_04154960775414147885tmp"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="/workspaces/group-k/automation/target/test-classes:/workspaces/group-k/automation/target/classes:/home/vscode/.m2/repository/junit/junit/4.11/junit-4.11.jar:/home/vscode/.m2/repository/org/hamcrest/hamcrest-core/2.2/hamcrest-core-2.2.jar:/home/vscode/.m2/repository/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar:/home/vscode/.m2/repository/io/github/brandeis-cosi-103a/atg-api/2.5.3/atg-api-2.5.3.jar:/home/vscode/.m2/repository/com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.jar:/home/vscode/.m2/repository/com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2.jar:/home/vscode/.m2/repository/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/vscode/.m2/repository/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar:/home/vscode/.m2/repository/org/checkerframework/checker-qual/3.43.0/checker-qual-3.43.0.jar:/home/vscode/.m2/repository/com/google/errorprone/error_prone_annotations/2.28.0/error_prone_annotations-2.28.0.jar:/home/vscode/.m2/repository/com/google/j2objc/j2objc-annotations/3.0.0/j2objc-annotations-3.0.0.jar:/home/vscode/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.18.1/jackson-databind-2.18.1.jar:/home/vscode/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.18.1/jackson-annotations-2.18.1.jar:/home/vscode/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-guava/2.18.1/jackson-datatype-guava-2.18.1.jar:/home/vscode/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.18.1/jackson-core-2.18.1.jar:"/>
     <property name="sun.cpu.endian" value="little"/>
@@ -27,7 +27,7 @@
     <property name="line.separator" value="&#10;"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
-    <property name="surefire.real.class.path" value="/workspaces/group-k/automation/target/surefire/surefirebooter3454850641050722821.jar"/>
+    <property name="surefire.real.class.path" value="/workspaces/group-k/automation/target/surefire/surefirebooter12779552518237703697.jar"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="java.runtime.version" value="24.0.2+12"/>
     <property name="user.name" value="vscode"/>
