@@ -7,7 +7,6 @@ import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.state.GameState;
 
 import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Holds all mutable state that changes during a single turn:

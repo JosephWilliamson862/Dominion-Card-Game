@@ -19,7 +19,6 @@ import java.util.List;
 import static org.junit.Assert.*;
 
 /**
- * TODO: Story 4 – test that harness sets up Engine and Players and reports results.
  * Use only automated/dummy players so the test is deterministic and does not block on console input.
  * No need to validate full gameplay.
  */

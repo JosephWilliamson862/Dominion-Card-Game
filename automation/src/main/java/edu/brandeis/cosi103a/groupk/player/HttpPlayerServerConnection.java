@@ -21,7 +21,7 @@ import java.time.Duration;
 public final class HttpPlayerServerConnection implements PlayerServerConnection {
 
     private static final String CONTENT_TYPE_JSON = "application/json";
-    private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(30);
+    private static final Duration DEFAULT_TIMEOUT = Duration.ofMinutes(3);
 
     private final String baseUrl;
     private final String playerUuid;

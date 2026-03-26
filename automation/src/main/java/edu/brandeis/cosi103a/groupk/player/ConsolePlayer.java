@@ -25,11 +25,8 @@ import java.io.Reader;
 public final class ConsolePlayer implements Player {
 
     private final String name;
-    /** Injected for testability; used in Story 2 to prompt and read choices. */
-    @SuppressWarnings("unused")
     private final Reader input;
-    /** Injected for testability; used in Story 2 to prompt and read choices. */
-    @SuppressWarnings("unused")
+    
     private final Appendable output;
 
     /**
