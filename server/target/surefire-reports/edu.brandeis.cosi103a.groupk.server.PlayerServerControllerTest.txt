@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: edu.brandeis.cosi103a.groupk.server.PlayerServerControllerTest
 -------------------------------------------------------------------------------
-Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.477 s - in edu.brandeis.cosi103a.groupk.server.PlayerServerControllerTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.466 s - in edu.brandeis.cosi103a.groupk.server.PlayerServerControllerTest
