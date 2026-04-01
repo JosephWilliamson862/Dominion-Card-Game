@@ -1,21 +1,15 @@
-## Player Server
-
-The player server hosts backing players (human or robot) over HTTP. Start it before running the harness with **network** players.
-
----
-
 ### Starting the server
 
 **From the repo root (recommended during development):**
 
 ```bash
-mvn -pl server spring-boot:run
+mvn -pl automation/server spring-boot:run
 ```
 
 **Fat JAR (after `mvn package`):**
 
 ```bash
-java -jar server/target/server-1.0-SNAPSHOT.jar
+java -jar automation/server/target/server-1.0-SNAPSHOT.jar
 ```
 
 **IDE:** 
@@ -62,7 +56,7 @@ curl -s -X POST "http://localhost:8080/players?type=robot&name=MyBot" | jq .
 
 ### Changing the port
 
-Add to `server/src/main/resources/application.properties` (create it if it doesn't exist):
+Add to `automation/server/src/main/resources/application.properties` (create it if it doesn't exist):
 
 ```
 server.port=9090

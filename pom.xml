@@ -12,7 +12,7 @@
 
   <modules>
     <module>automation</module>
-    <module>server</module>
+    <module>automation/server</module>
   </modules>
 
   <properties>
