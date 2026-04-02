@@ -38,6 +38,5 @@ The server listens on **[http://localhost:8080](http://localhost:8080)** by defa
 mvn -pl automation/core exec:java -Dexec.mainClass=edu.brandeis.cosi103a.groupk.harness.GameHarness
 ```
 3. When prompted for a player type, choose `n (network)`.
-4. Choose `h (human)` or `r (robot)` as the backing player on the server.
-- **Human:** decisions are prompted in the **server's terminal** — watch and type there.
-- **Robot:** the server plays automatically (BigMoneyPlayer); no input needed.
+
+Network seats use a client-generated `player_uuid`. The server creates an automated **BigMoney** backing player the first time that UUID appears on `/decide` or `/log-event` (no separate registration step).

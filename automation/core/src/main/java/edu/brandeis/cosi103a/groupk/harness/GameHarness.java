@@ -14,6 +14,7 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import java.util.UUID;
 
 /**
  * Console-based harness that runs a game of Automation: The Game.
@@ -23,6 +24,8 @@ import java.util.Scanner;
  * support all automated players, all human players, or a mix.
  */
 public final class GameHarness {
+
+    private static final String DEFAULT_PLAYER_SERVER_BASE_URL = "http://localhost:8080";
 
     public static void main(String[] args) {
         List<String> configs = new ArrayList<>();
@@ -38,7 +41,7 @@ public final class GameHarness {
         
         try {
             // MOVED INSIDE TRY BLOCK: so the IllegalArgumentException is actually caught
-            List<Player> players = initializePlayers(configs, console);
+            List<Player> players = initializePlayers(configs);
             
             GameResult result = runGame(players);
             if(result != null) {
@@ -87,17 +90,17 @@ public final class GameHarness {
     }
 
     /**
-     * Initializes players from the given types ("human", "robot", or "network").
-     * For "network", calls the player server to add a backing player and builds a NetworkPlayerClient.
+     * Initializes players from the given types ("human", "robot", "probot", or "network").
+     * For "network", assigns a client-generated UUID and builds a {@link NetworkPlayerClient}; the player server
+     * creates the backing {@link BigMoneyPlayer} on the first {@code /decide} or {@code /log-event} for that UUID.
      *
      * @param types the strings indicating the types of players to initialize
-     * @param console scanner for prompting when adding network players (human vs robot backing)
      * @return the list of players to pass to the Engine
      */
-    private static List<Player> initializePlayers(List<String> types, Scanner console) {
+    private static List<Player> initializePlayers(List<String> types) {
         List<Player> players = new ArrayList<>();
         int counter = 1;
-        String baseUrl = PlayerServerClient.defaultBaseUrl();
+        String baseUrl = DEFAULT_PLAYER_SERVER_BASE_URL;
 
         for (String type : types) {
             String name = type + " " + counter++;
@@ -108,18 +111,8 @@ public final class GameHarness {
             } else if(type.equals("probot")) {
                     players.add(new NewAutomatedPlayer(name));
             } else if (type.equals("network")) {
-                try {
-                    PlayerServerClient serverClient = new PlayerServerClient(baseUrl);
-                    String backing = getNetworkBacking(console);
-                    PlayerServerClient.AddPlayerResponse resp = serverClient.addPlayer(backing, name);
-                    players.add(new NetworkPlayerClient(baseUrl, resp.getPlayerUuid(), resp.getName()));
-                } catch (Exception e) {
-                    String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
-                    String hint = (e.getClass().getSimpleName().equals("ConnectException"))
-                            ? ". Is the player server running at " + baseUrl + "?"
-                            : "";
-                    throw new IllegalArgumentException("Failed to add network player: " + msg + hint, e);
-                }
+                UUID playerUuid = UUID.randomUUID();
+                players.add(new NetworkPlayerClient(baseUrl, playerUuid.toString(), name));
             } else {
                 throw new IllegalArgumentException("Player type must be \"human\", \"robot\", or \"network\" or \"probot\".");
             }
@@ -176,27 +169,6 @@ public final class GameHarness {
                 return "probot";
             } else {
                 System.out.println("Please respond with \"h\" for human, \"r\" for robot, or \"n\" for network.");
-            }
-        }
-    }
-
-    /**
-     * When the user chose "network", asks whether the backing player on the server is human or robot.
-     * Human: prompts at the server process console. Robot: BigMoneyPlayer, game auto-runs.
-     */
-    private static String getNetworkBacking(Scanner console) {
-        while (true) {
-            System.out.println("  Backing on server: human(h) or robot(r)?");
-            String input = console.next();
-            if (input.equalsIgnoreCase("h")) {
-                System.out.println("  (Type decisions in the player server terminal.)");
-                return "human";
-            } else if (input.equalsIgnoreCase("r")) {
-                return "robot";
-            } else if (input.equalsIgnoreCase("p")){
-                return "probot";
-            } else {
-                System.out.println("  Please respond with \"h\" for human or \"r\" for robot.");
             }
         }
     }

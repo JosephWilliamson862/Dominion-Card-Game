@@ -3,6 +3,7 @@
 package edu.brandeis.cosi103a.groupk.server;
 
 import edu.brandeis.cosi.atg.player.Player;
+import edu.brandeis.cosi103a.groupk.player.BigMoneyPlayer;
 
 import java.util.Map;
 import java.util.Optional;
@@ -29,5 +30,20 @@ public final class PlayerRegistry {
 
     public boolean has(UUID playerUuid) {
         return byUuid.containsKey(playerUuid);
+    }
+
+    /**
+     * Returns the backing player for {@code uuid}, creating a {@link BigMoneyPlayer} on first use.
+     * Display name is {@code robot-} plus the first eight hexadecimal digits of the UUID (no dashes).
+     */
+    public Player getOrCreateRobot(UUID uuid) {
+        if (uuid == null) {
+            throw new IllegalArgumentException("uuid must not be null");
+        }
+        return byUuid.computeIfAbsent(uuid, u -> {
+            String hex = u.toString().replace("-", "");
+            String displayName = "robot-" + hex.substring(0, 8);
+            return new BigMoneyPlayer(displayName);
+        });
     }
 }
