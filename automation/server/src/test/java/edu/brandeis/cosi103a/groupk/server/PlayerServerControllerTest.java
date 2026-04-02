@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import edu.brandeis.cosi.atg.decisions.Decision;
 import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
+import edu.brandeis.cosi.atg.event.EndTurnEvent;
 import edu.brandeis.cosi.atg.event.Event;
 import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
@@ -24,7 +25,10 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -151,7 +155,7 @@ public class PlayerServerControllerTest {
         };
         when(playerRegistry.getOrCreateRobot(REGISTERED_PLAYER_UUID)).thenReturn(mockPlayer);
         String body = objectMapper.writeValueAsString(
-                new LogEventRequest(minimalState(), "event", REGISTERED_PLAYER_UUID.toString()));
+                new LogEventRequest(minimalState(), new EndTurnEvent(), REGISTERED_PLAYER_UUID.toString()));
 
         mockMvc.perform(post("/log-event")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -179,12 +183,52 @@ public class PlayerServerControllerTest {
         };
         when(playerRegistry.getOrCreateRobot(UNKNOWN_PLAYER_UUID)).thenReturn(mockPlayer);
         String body = objectMapper.writeValueAsString(
-                new LogEventRequest(minimalState(), "event", UNKNOWN_PLAYER_UUID.toString()));
+                new LogEventRequest(minimalState(), new EndTurnEvent(), UNKNOWN_PLAYER_UUID.toString()));
 
         mockMvc.perform(post("/log-event")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
                 .andExpect(content().string(""));
+    }
+
+    @Test
+    public void logEventForwardsToBackingPlayerObserver() throws Exception {
+        AtomicReference<Event> notified = new AtomicReference<>();
+        EndTurnEvent sent = new EndTurnEvent();
+        Player mockPlayer = new Player() {
+            @Override
+            public String getName() {
+                return "Mock";
+            }
+
+            @Override
+            public Decision makeDecision(GameState state,
+                                         com.google.common.collect.ImmutableList<Decision> opts,
+                                         Optional<Event> reason) {
+                return opts.isEmpty() ? null : opts.get(0);
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.of(new GameObserver() {
+                    @Override
+                    public void notifyEvent(GameState state, Event event) {
+                        notified.set(event);
+                    }
+                });
+            }
+        };
+        when(playerRegistry.getOrCreateRobot(REGISTERED_PLAYER_UUID)).thenReturn(mockPlayer);
+        String body = objectMapper.writeValueAsString(
+                new LogEventRequest(minimalState(), sent, REGISTERED_PLAYER_UUID.toString()));
+
+        mockMvc.perform(post("/log-event")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk());
+
+        assertNotNull(notified.get());
+        assertEquals(sent, notified.get());
     }
 }

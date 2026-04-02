@@ -62,9 +62,10 @@ public class PlayerServerController {
         if (uuidOpt.isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
-        playerRegistry.getOrCreateRobot(uuidOpt.get());
+        Player player = playerRegistry.getOrCreateRobot(uuidOpt.get());
         try {
-            player.getObserver().ifPresent(o -> o.notifyEvent(request.getState(), request.getEvent()));
+            player.getObserver().ifPresent(
+                    o -> o.notifyEvent(request.getState(), request.getEvent()));
             return ResponseEntity.ok().build();
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();

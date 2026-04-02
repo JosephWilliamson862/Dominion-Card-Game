@@ -19,13 +19,14 @@ public final class NetworkPlayerClient implements Player {
 
     private final String displayName;
     private final PlayerServerConnection connection;
-    private GameObserver observer;
+    private final GameObserver remoteObserver;
 
     public NetworkPlayerClient(String baseUrl, String playerUuid, String displayName) {
         this.connection = new HttpPlayerServerConnection(
                 Objects.requireNonNull(baseUrl, "baseUrl"),
                 Objects.requireNonNull(playerUuid, "playerUuid"));
         this.displayName = Objects.requireNonNull(displayName, "displayName");
+        this.remoteObserver = newRemoteObserver();
     }
 
     /**
@@ -36,12 +37,30 @@ public final class NetworkPlayerClient implements Player {
                 Objects.requireNonNull(baseUrl, "baseUrl"),
                 Objects.requireNonNull(playerUuid, "playerUuid"));
         this.displayName = Objects.requireNonNull(displayName, "displayName");
-        this.observer = Objects.requireNonNull(observer, "observer");
+        this.remoteObserver = Objects.requireNonNull(observer, "observer");
     }
 
     NetworkPlayerClient(PlayerServerConnection connection, String displayName) {
         this.connection = Objects.requireNonNull(connection, "connection");
         this.displayName = Objects.requireNonNull(displayName, "displayName");
+        this.remoteObserver = newRemoteObserver();
+    }
+
+    private GameObserver newRemoteObserver() {
+        return new GameObserver() {
+            @Override
+            public void notifyEvent(GameState state, Event event) {
+                Objects.requireNonNull(state, "state");
+                Objects.requireNonNull(event, "event");
+                LogEventRequest request = new LogEventRequest(
+                        state, event, connection.getPlayerUuid());
+                try {
+                    connection.postLogEvent(request);
+                } catch (HttpPlayerServerConnection.PlayerServerException e) {
+                    throw new RuntimeException("Player server error: " + e.getMessage(), e);
+                }
+            }
+        };
     }
 
     /**
@@ -51,7 +70,7 @@ public final class NetworkPlayerClient implements Player {
     NetworkPlayerClient(PlayerServerConnection connection, String displayName, GameObserver observer) {
         this.connection = Objects.requireNonNull(connection, "connection");
         this.displayName = Objects.requireNonNull(displayName, "displayName");
-        this.observer = Objects.requireNonNull(observer, "observer");
+        this.remoteObserver = Objects.requireNonNull(observer, "observer");
     }
 
     @Override
@@ -101,6 +120,6 @@ public final class NetworkPlayerClient implements Player {
 
     @Override
     public Optional<GameObserver> getObserver() {
-        return Optional.ofNullable(this.observer);
+        return Optional.of(remoteObserver);
     }
 }
