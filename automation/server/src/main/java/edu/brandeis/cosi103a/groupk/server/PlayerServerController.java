@@ -62,10 +62,10 @@ public class PlayerServerController {
         if (uuidOpt.isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
-        playerRegistry.getOrCreateRobot(uuidOpt.get());
+        Player player = playerRegistry.getOrCreateRobot(uuidOpt.get());
         try {
-            // When atg-api 2.x: player.getObserver().ifPresent(o -> o.notifyEvent(request.getState(), request.getEvent()));
-            // For 1.x there is no getObserver; no-op.
+            player.getObserver().ifPresent(
+                    o -> o.notifyEvent(request.getState(), request.getEvent()));
             return ResponseEntity.ok().build();
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();

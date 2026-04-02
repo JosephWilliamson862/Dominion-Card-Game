@@ -3,22 +3,23 @@
 package edu.brandeis.cosi103a.groupk.player;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import edu.brandeis.cosi.atg.event.Event;
 import edu.brandeis.cosi.atg.state.GameState;
 
 /**
  * Request body for POST /log-event. Matches the LogEventRequest schema (Milestone 2 Story 2).
- * event is Event in atg-api 2.x; Object for compatibility with 1.x.
+ * The {@code event} field is serialized with ATG's {@code @JsonTypeInfo} discriminator ({@code type}).
  */
 public final class LogEventRequest {
 
     private final GameState state;
-    private final Object event;  // Event when atg-api 2.x
+    private final Event event;
     @JsonProperty("player_uuid")
     private final String playerUuid;
 
     public LogEventRequest(
             @JsonProperty("state") GameState state,
-            @JsonProperty("event") Object event,
+            @JsonProperty("event") Event event,
             @JsonProperty("player_uuid") String playerUuid) {
         this.state = state;
         this.event = event;
@@ -29,7 +30,7 @@ public final class LogEventRequest {
         return state;
     }
 
-    public Object getEvent() {
+    public Event getEvent() {
         return event;
     }
 

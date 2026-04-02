@@ -12,6 +12,7 @@ public final class StubPlayerServerConnection implements PlayerServerConnection 
     private Decision decisionToReturn;
     private DecisionRequest lastDecideRequest;
     private LogEventRequest lastLogEventRequest;
+    private HttpPlayerServerConnection.PlayerServerException logEventExceptionToThrow;
 
     public void setDecisionToReturn(Decision decision) {
         this.decisionToReturn = decision;
@@ -25,6 +26,13 @@ public final class StubPlayerServerConnection implements PlayerServerConnection 
         return lastLogEventRequest;
     }
 
+    /**
+     * When non-null, {@link #postLogEvent} throws this exception instead of recording the request.
+     */
+    public void setLogEventExceptionToThrow(HttpPlayerServerConnection.PlayerServerException e) {
+        this.logEventExceptionToThrow = e;
+    }
+
     @Override
     public DecisionResponse postDecide(DecisionRequest request) throws HttpPlayerServerConnection.PlayerServerException {
         this.lastDecideRequest = request;
@@ -36,6 +44,9 @@ public final class StubPlayerServerConnection implements PlayerServerConnection 
 
     @Override
     public void postLogEvent(LogEventRequest request) throws HttpPlayerServerConnection.PlayerServerException {
+        if (logEventExceptionToThrow != null) {
+            throw logEventExceptionToThrow;
+        }
         this.lastLogEventRequest = request;
     }
 
