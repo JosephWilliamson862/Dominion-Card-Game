@@ -8,8 +8,6 @@ import edu.brandeis.cosi.atg.event.Event;
 import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
-import edu.brandeis.cosi103a.groupk.player.wire.DecisionRequest;
-import edu.brandeis.cosi103a.groupk.player.wire.DecisionResponse;
 
 import java.util.Objects;
 import java.util.Optional;
