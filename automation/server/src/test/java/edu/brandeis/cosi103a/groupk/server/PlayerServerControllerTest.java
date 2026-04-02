@@ -25,7 +25,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -81,7 +80,7 @@ public class PlayerServerControllerTest {
                 return Optional.empty();
             }
         };
-        when(playerRegistry.get(REGISTERED_PLAYER_UUID)).thenReturn(Optional.of(mockPlayer));
+        when(playerRegistry.getOrCreateRobot(REGISTERED_PLAYER_UUID)).thenReturn(mockPlayer);
 
         String body = objectMapper.writeValueAsString(request);
 
@@ -94,19 +93,35 @@ public class PlayerServerControllerTest {
     }
 
     @Test
-    public void decideReturns404WhenPlayerNotFound() throws Exception {
-        when(playerRegistry.get(any(UUID.class))).thenReturn(Optional.empty());
+    public void decideReturns200WhenPlayerLazyRegistered() throws Exception {
+        EndPhaseDecision decision = new EndPhaseDecision(GameState.TurnPhase.ACTION);
+        ImmutableList<Decision> options = ImmutableList.of(decision);
+        Player mockPlayer = new Player() {
+            @Override
+            public String getName() { return "Mock"; }
+            @Override
+            public Decision makeDecision(GameState state,
+                                         com.google.common.collect.ImmutableList<Decision> opts,
+                                         Optional<Event> reason) {
+                return opts.get(0);
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
+            }
+        };
+        when(playerRegistry.getOrCreateRobot(UNKNOWN_PLAYER_UUID)).thenReturn(mockPlayer);
         DecisionRequest request = new DecisionRequest(
-                minimalState(),
-                ImmutableList.of(new EndPhaseDecision(GameState.TurnPhase.ACTION)),
-                null,
-                UNKNOWN_PLAYER_UUID.toString());
+                minimalState(), options, null, UNKNOWN_PLAYER_UUID.toString());
         String body = objectMapper.writeValueAsString(request);
 
         mockMvc.perform(post("/decide")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.decision").exists());
     }
 
     @Test
@@ -134,7 +149,7 @@ public class PlayerServerControllerTest {
                 return Optional.empty();
             }
         };
-        when(playerRegistry.get(REGISTERED_PLAYER_UUID)).thenReturn(Optional.of(mockPlayer));
+        when(playerRegistry.getOrCreateRobot(REGISTERED_PLAYER_UUID)).thenReturn(mockPlayer);
         String body = objectMapper.writeValueAsString(
                 new LogEventRequest(minimalState(), "event", REGISTERED_PLAYER_UUID.toString()));
 
@@ -146,14 +161,30 @@ public class PlayerServerControllerTest {
     }
 
     @Test
-    public void logEventReturns404WhenPlayerNotFound() throws Exception {
-        when(playerRegistry.get(any(UUID.class))).thenReturn(Optional.empty());
+    public void logEventReturns200WhenPlayerLazyRegistered() throws Exception {
+        Player mockPlayer = new Player() {
+            @Override
+            public String getName() { return "Mock"; }
+            @Override
+            public Decision makeDecision(GameState state,
+                                         com.google.common.collect.ImmutableList<Decision> opts,
+                                         Optional<Event> reason) {
+                return opts.isEmpty() ? null : opts.get(0);
+            }
+
+            @Override
+            public Optional<GameObserver> getObserver() {
+                return Optional.empty();
+            }
+        };
+        when(playerRegistry.getOrCreateRobot(UNKNOWN_PLAYER_UUID)).thenReturn(mockPlayer);
         String body = objectMapper.writeValueAsString(
                 new LogEventRequest(minimalState(), "event", UNKNOWN_PLAYER_UUID.toString()));
 
         mockMvc.perform(post("/log-event")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk())
+                .andExpect(content().string(""));
     }
 }
