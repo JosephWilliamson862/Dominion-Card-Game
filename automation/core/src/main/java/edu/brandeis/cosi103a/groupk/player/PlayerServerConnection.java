@@ -2,9 +2,6 @@
 
 package edu.brandeis.cosi103a.groupk.player;
 
-import edu.brandeis.cosi103a.groupk.player.wire.DecisionRequest;
-import edu.brandeis.cosi103a.groupk.player.wire.DecisionResponse;
-import edu.brandeis.cosi103a.groupk.player.wire.LogEventRequest;
 
 /**
  * Abstraction for communicating with the player server (decide and log-event).

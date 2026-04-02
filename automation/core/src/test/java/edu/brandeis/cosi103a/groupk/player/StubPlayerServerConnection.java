@@ -1,9 +1,6 @@
 package edu.brandeis.cosi103a.groupk.player;
 
 import edu.brandeis.cosi.atg.decisions.Decision;
-import edu.brandeis.cosi103a.groupk.player.wire.DecisionRequest;
-import edu.brandeis.cosi103a.groupk.player.wire.DecisionResponse;
-import edu.brandeis.cosi103a.groupk.player.wire.LogEventRequest;
 
 /**
  * Test double: returns a configurable decision for postDecide; postLogEvent is a no-op.

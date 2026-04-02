@@ -1,6 +1,6 @@
 /** DTO for the POST /decide response body: wraps the Decision chosen by the player. */
 
-package edu.brandeis.cosi103a.groupk.player.wire;
+package edu.brandeis.cosi103a.groupk.player;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import edu.brandeis.cosi.atg.decisions.Decision;

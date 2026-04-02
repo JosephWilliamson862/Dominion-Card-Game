@@ -10,8 +10,9 @@ import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi.atg.state.Hand;
 import edu.brandeis.cosi.atg.state.CardStacks;
-import edu.brandeis.cosi103a.groupk.player.wire.DecisionRequest;
-import edu.brandeis.cosi103a.groupk.player.wire.WireJson;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import edu.brandeis.cosi103a.groupk.player.DecisionRequest;
+import edu.brandeis.cosi103a.groupk.player.LogEventRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +38,9 @@ public class PlayerServerControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @MockitoBean
     private PlayerRegistry playerRegistry;
@@ -74,7 +78,7 @@ public class PlayerServerControllerTest {
         };
         when(playerRegistry.get("player-uuid-1")).thenReturn(Optional.of(mockPlayer));
 
-        String body = WireJson.objectMapper().writeValueAsString(request);
+        String body = objectMapper.writeValueAsString(request);
 
         mockMvc.perform(post("/decide")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -92,7 +96,7 @@ public class PlayerServerControllerTest {
                 ImmutableList.of(new EndPhaseDecision(GameState.TurnPhase.ACTION)),
                 null,
                 "unknown-uuid");
-        String body = WireJson.objectMapper().writeValueAsString(request);
+        String body = objectMapper.writeValueAsString(request);
 
         mockMvc.perform(post("/decide")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -126,8 +130,8 @@ public class PlayerServerControllerTest {
             }
         };
         when(playerRegistry.get("player-uuid-1")).thenReturn(Optional.of(mockPlayer));
-        String body = WireJson.objectMapper().writeValueAsString(
-                new edu.brandeis.cosi103a.groupk.player.wire.LogEventRequest(minimalState(), "event", "player-uuid-1"));
+        String body = objectMapper.writeValueAsString(
+                new LogEventRequest(minimalState(), "event", "player-uuid-1"));
 
         mockMvc.perform(post("/log-event")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -139,8 +143,8 @@ public class PlayerServerControllerTest {
     @Test
     public void logEventReturns404WhenPlayerNotFound() throws Exception {
         when(playerRegistry.get(anyString())).thenReturn(Optional.empty());
-        String body = WireJson.objectMapper().writeValueAsString(
-                new edu.brandeis.cosi103a.groupk.player.wire.LogEventRequest(minimalState(), "event", "unknown-uuid"));
+        String body = objectMapper.writeValueAsString(
+                new LogEventRequest(minimalState(), "event", "unknown-uuid"));
 
         mockMvc.perform(post("/log-event")
                         .contentType(MediaType.APPLICATION_JSON)

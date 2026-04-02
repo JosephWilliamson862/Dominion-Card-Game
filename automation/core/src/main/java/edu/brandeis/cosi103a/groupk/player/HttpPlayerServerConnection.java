@@ -2,10 +2,8 @@
 
 package edu.brandeis.cosi103a.groupk.player;
 
-import edu.brandeis.cosi103a.groupk.player.wire.DecisionRequest;
-import edu.brandeis.cosi103a.groupk.player.wire.DecisionResponse;
-import edu.brandeis.cosi103a.groupk.player.wire.LogEventRequest;
-import edu.brandeis.cosi103a.groupk.player.wire.WireJson;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.guava.GuavaModule;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -19,6 +17,9 @@ import java.time.Duration;
  * Uses exact spec property names and shared Jackson config.
  */
 public final class HttpPlayerServerConnection implements PlayerServerConnection {
+
+    private static final ObjectMapper OBJECT_MAPPER =
+            new ObjectMapper().registerModule(new GuavaModule());
 
     private static final String CONTENT_TYPE_JSON = "application/json";
     private static final Duration DEFAULT_TIMEOUT = Duration.ofMinutes(3);
@@ -96,7 +97,7 @@ public final class HttpPlayerServerConnection implements PlayerServerConnection 
 
     private String serialize(Object obj) throws PlayerServerException {
         try {
-            return WireJson.objectMapper().writeValueAsString(obj);
+            return OBJECT_MAPPER.writeValueAsString(obj);
         } catch (Exception e) {
             throw new PlayerServerException("Serialization failed: " + e.getMessage(), e);
         }
@@ -104,7 +105,7 @@ public final class HttpPlayerServerConnection implements PlayerServerConnection 
 
     private <T> T deserialize(String json, Class<T> type) throws PlayerServerException {
         try {
-            return WireJson.objectMapper().readValue(json, type);
+            return OBJECT_MAPPER.readValue(json, type);
         } catch (Exception e) {
             throw new PlayerServerException("Deserialization failed: " + e.getMessage(), e);
         }
