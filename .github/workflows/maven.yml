@@ -22,3 +22,6 @@ jobs:
       - name: Build and test with Maven
         run: mvn clean verify
         working-directory: automation
+
+      - name: Player server integration smoke test
+        run: bash automation/scripts/integration-test-player-server.sh

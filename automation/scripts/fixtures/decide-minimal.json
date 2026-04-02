@@ -1,0 +1,23 @@
+{
+  "state" : {
+    "currentPlayerName" : "Test",
+    "currentPlayerHand" : {
+      "playedCards" : [ ],
+      "unplayedCards" : [ ],
+      "allCards" : [ ]
+    },
+    "phase" : "ACTION",
+    "availableActions" : 1,
+    "spendableMoney" : 0,
+    "availableBuys" : 1,
+    "buyableCards" : {
+      "cardCounts" : { }
+    }
+  },
+  "options" : [ {
+    "type" : "end_phase",
+    "phase" : "ACTION"
+  } ],
+  "reason" : null,
+  "player_uuid" : "550e8400-e29b-41d4-a716-446655440001"
+}
