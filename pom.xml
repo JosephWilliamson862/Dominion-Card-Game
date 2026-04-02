@@ -12,7 +12,6 @@
 
   <modules>
     <module>automation</module>
-    <module>automation/server</module>
   </modules>
 
   <properties>
