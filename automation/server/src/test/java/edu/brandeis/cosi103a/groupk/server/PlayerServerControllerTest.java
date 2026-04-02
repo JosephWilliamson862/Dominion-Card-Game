@@ -23,8 +23,9 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Optional;
+import java.util.UUID;
 
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -35,6 +36,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(PlayerServerController.class)
 @Import(AppConfig.class)
 public class PlayerServerControllerTest {
+
+    private static final UUID REGISTERED_PLAYER_UUID = UUID.fromString("550e8400-e29b-41d4-a716-446655440001");
+    private static final UUID UNKNOWN_PLAYER_UUID = UUID.fromString("550e8400-e29b-41d4-a716-446655440099");
 
     @Autowired
     private MockMvc mockMvc;
@@ -60,7 +64,8 @@ public class PlayerServerControllerTest {
     public void decideReturns200AndDecisionWhenPlayerFound() throws Exception {
         EndPhaseDecision decision = new EndPhaseDecision(GameState.TurnPhase.ACTION);
         ImmutableList<Decision> options = ImmutableList.of(decision);
-        DecisionRequest request = new DecisionRequest(minimalState(), options, null, "player-uuid-1");
+        DecisionRequest request = new DecisionRequest(
+                minimalState(), options, null, REGISTERED_PLAYER_UUID.toString());
         Player mockPlayer = new Player() {
             @Override
             public String getName() { return "Mock"; }
@@ -76,7 +81,7 @@ public class PlayerServerControllerTest {
                 return Optional.empty();
             }
         };
-        when(playerRegistry.get("player-uuid-1")).thenReturn(Optional.of(mockPlayer));
+        when(playerRegistry.get(REGISTERED_PLAYER_UUID)).thenReturn(Optional.of(mockPlayer));
 
         String body = objectMapper.writeValueAsString(request);
 
@@ -90,12 +95,12 @@ public class PlayerServerControllerTest {
 
     @Test
     public void decideReturns404WhenPlayerNotFound() throws Exception {
-        when(playerRegistry.get(anyString())).thenReturn(Optional.empty());
+        when(playerRegistry.get(any(UUID.class))).thenReturn(Optional.empty());
         DecisionRequest request = new DecisionRequest(
                 minimalState(),
                 ImmutableList.of(new EndPhaseDecision(GameState.TurnPhase.ACTION)),
                 null,
-                "unknown-uuid");
+                UNKNOWN_PLAYER_UUID.toString());
         String body = objectMapper.writeValueAsString(request);
 
         mockMvc.perform(post("/decide")
@@ -129,9 +134,9 @@ public class PlayerServerControllerTest {
                 return Optional.empty();
             }
         };
-        when(playerRegistry.get("player-uuid-1")).thenReturn(Optional.of(mockPlayer));
+        when(playerRegistry.get(REGISTERED_PLAYER_UUID)).thenReturn(Optional.of(mockPlayer));
         String body = objectMapper.writeValueAsString(
-                new LogEventRequest(minimalState(), "event", "player-uuid-1"));
+                new LogEventRequest(minimalState(), "event", REGISTERED_PLAYER_UUID.toString()));
 
         mockMvc.perform(post("/log-event")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -142,9 +147,9 @@ public class PlayerServerControllerTest {
 
     @Test
     public void logEventReturns404WhenPlayerNotFound() throws Exception {
-        when(playerRegistry.get(anyString())).thenReturn(Optional.empty());
+        when(playerRegistry.get(any(UUID.class))).thenReturn(Optional.empty());
         String body = objectMapper.writeValueAsString(
-                new LogEventRequest(minimalState(), "event", "unknown-uuid"));
+                new LogEventRequest(minimalState(), "event", UNKNOWN_PLAYER_UUID.toString()));
 
         mockMvc.perform(post("/log-event")
                         .contentType(MediaType.APPLICATION_JSON)

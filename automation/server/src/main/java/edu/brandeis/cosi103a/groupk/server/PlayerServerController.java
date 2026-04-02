@@ -42,7 +42,11 @@ public class PlayerServerController {
         if (request == null || request.getState() == null || request.getOptions() == null || request.getPlayerUuid() == null) {
             return ResponseEntity.badRequest().build();
         }
-        Optional<Player> playerOpt = playerRegistry.get(request.getPlayerUuid());
+        Optional<UUID> uuidOpt = parsePlayerUuid(request.getPlayerUuid());
+        if (uuidOpt.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+        Optional<Player> playerOpt = playerRegistry.get(uuidOpt.get());
         if (playerOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
@@ -65,7 +69,11 @@ public class PlayerServerController {
         if (request == null || request.getState() == null || request.getEvent() == null || request.getPlayerUuid() == null) {
             return ResponseEntity.badRequest().build();
         }
-        Optional<Player> playerOpt = playerRegistry.get(request.getPlayerUuid());
+        Optional<UUID> uuidOpt = parsePlayerUuid(request.getPlayerUuid());
+        if (uuidOpt.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+        Optional<Player> playerOpt = playerRegistry.get(uuidOpt.get());
         if (playerOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
@@ -95,8 +103,9 @@ public class PlayerServerController {
     public ResponseEntity<PlayerInfo> addPlayer(
             @RequestParam(value = "type", defaultValue = "robot") String type,
             @RequestParam(value = "name", required = false) String name) {
-        String uuid = UUID.randomUUID().toString();
-        String displayName = name != null && !name.isBlank() ? name : type + "-" + uuid.substring(0, 8);
+        UUID uuid = UUID.randomUUID();
+        String uuidStr = uuid.toString();
+        String displayName = name != null && !name.isBlank() ? name : type + "-" + uuidStr.substring(0, 8);
         Player player;
         if ("human".equalsIgnoreCase(type)) {
             player = new ConsolePlayer(displayName, new InputStreamReader(System.in), System.out);
@@ -104,7 +113,7 @@ public class PlayerServerController {
             player = new BigMoneyPlayer(displayName);
         }
         playerRegistry.register(uuid, player);
-        PlayerInfo info = new PlayerInfo(uuid, displayName);
+        PlayerInfo info = new PlayerInfo(uuidStr, displayName);
         PlayerRegistryListHolder.add(info);
         return ResponseEntity.ok(info);
     }
@@ -141,6 +150,14 @@ public class PlayerServerController {
 
         static synchronized void add(PlayerInfo info) {
             list.add(info);
+        }
+    }
+
+    private static Optional<UUID> parsePlayerUuid(String playerUuid) {
+        try {
+            return Optional.of(UUID.fromString(playerUuid));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
         }
     }
 }

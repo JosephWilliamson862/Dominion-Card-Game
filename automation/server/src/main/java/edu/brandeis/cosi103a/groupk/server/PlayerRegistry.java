@@ -6,6 +6,7 @@ import edu.brandeis.cosi.atg.player.Player;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -13,20 +14,20 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class PlayerRegistry {
 
-    private final Map<String, Player> byUuid = new ConcurrentHashMap<>();
+    private final Map<UUID, Player> byUuid = new ConcurrentHashMap<>();
 
-    public void register(String playerUuid, Player player) {
+    public void register(UUID playerUuid, Player player) {
         if (playerUuid == null || player == null) {
             throw new IllegalArgumentException("playerUuid and player must not be null");
         }
         byUuid.put(playerUuid, player);
     }
 
-    public Optional<Player> get(String playerUuid) {
+    public Optional<Player> get(UUID playerUuid) {
         return Optional.ofNullable(byUuid.get(playerUuid));
     }
 
-    public boolean has(String playerUuid) {
+    public boolean has(UUID playerUuid) {
         return byUuid.containsKey(playerUuid);
     }
 }
