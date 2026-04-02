@@ -35,7 +35,7 @@ The server listens on **[http://localhost:8080](http://localhost:8080)** by defa
 1. Start the server (any method above).
 2. In a separate terminal, run `GameHarness`:
 ```bash
-mvn -pl automation exec:java -Dexec.mainClass=edu.brandeis.cosi103a.groupk.harness.GameHarness
+mvn -pl automation/core exec:java -Dexec.mainClass=edu.brandeis.cosi103a.groupk.harness.GameHarness
 ```
 3. When prompted for a player type, choose `n (network)`.
 4. Choose `h (human)` or `r (robot)` as the backing player on the server.
