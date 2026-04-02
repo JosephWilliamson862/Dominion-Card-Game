@@ -55,8 +55,7 @@ public final class CardEffectHandler {
         registry.put(Card.Type.PARALLELIZATION,
             new ParallelizationEffect(decisionHandler, stateBuilder, supply, resolver));
         registry.put(Card.Type.CODE_REVIEW, new CodeReviewEffect());
-        registry.put(Card.Type.EVERGREEN_TEST,
-            new EvergreenTestEffectV2(supply));
+        registry.put(Card.Type.EVERGREEN_TEST, new EvergreenTestEffectV2(supply));
         registry.put(Card.Type.SPRINT_PLANNING, new SprintPlanningEffect());
         registry.put(Card.Type.MERGE_CONFLICT,
             new MergeConflictEffect(decisionHandler, stateBuilder, supply));
