@@ -7,15 +7,21 @@ package edu.brandeis.cosi103a.groupk.engine;
 
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
 import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi103a.groupk.engine.effects.CardEffectHandler;
+import edu.brandeis.cosi.atg.event.Event;
+import edu.brandeis.cosi.atg.event.GameStartEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
+
+import com.google.common.collect.ImmutableList;
 
 /**
  * Implementation of the ATG API {@link edu.brandeis.cosi.atg.engine.Engine} interface.
@@ -50,6 +56,7 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
     private final Scorer scorer;
     private final Random random;
     private Consumer<String> eventLogger = event -> {};
+    private GameObserver observer;
 
     /**
      * Creates an engine for a game with the given players.
@@ -88,6 +95,24 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
         this.phaseRunner.setEventLogger(logger);
         this.cardEffectHandler.setEventLogger(logger);
     }
+
+
+    // Sets obesrver for engine and all components that need to emit events
+    @Override
+    public void setObserver(GameObserver observer) {
+        this.observer = observer;
+    }
+
+    public GameObserver getObserver() {
+        return this.observer;
+    }
+
+    public void notifyObserver(GameState state, Event event) {
+        if (observer != null) {
+            observer.notifyEvent(state, event);
+        }
+    }
+
     
     /**
      * Runs one full game and returns the results.
@@ -100,6 +125,9 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
         supply.init(numPlayers);
         initPlayerDecks();
         turnState.setCurrentPlayerIndex(0);
+        ImmutableList<String> playerNames = new ImmutableList.Builder<String>().addAll(players.stream().map(Player::getName).collect(Collectors.toList())).build();
+        GameStartEvent startEvent = new GameStartEvent(playerNames, supply.buildAllCardStacks());
+        observer.notifyEvent(stateBuilder.build(players.get(0), turnState, playerStates.get(0), supply), startEvent);
         int turnCount = 0;
 
         // Game loop: take turns until game end (Framework pile empty) or max turns
@@ -140,7 +168,7 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
             phaseRunner.runCleanup(turnState, currentPlayerState);
             turnState.advancePlayer(numPlayers);
         }
-
+        // TODO
         return scorer.buildGameResult(players, playerStates);
     }
 

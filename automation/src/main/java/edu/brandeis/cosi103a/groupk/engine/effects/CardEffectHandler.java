@@ -5,6 +5,7 @@ package edu.brandeis.cosi103a.groupk.engine.effects;
 
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi103a.groupk.engine.DecisionHandler;
 import edu.brandeis.cosi103a.groupk.engine.GameStateBuilder;
@@ -28,6 +29,7 @@ public final class CardEffectHandler {
 
     private final Map<Card.Type, ActionCardEffect> effects;
     private Consumer<String> eventLogger = event -> {};
+    private GameObserver observer;
 
     public CardEffectHandler(Supply supply, DecisionHandler decisionHandler,
                       GameStateBuilder stateBuilder) {
@@ -67,6 +69,13 @@ public final class CardEffectHandler {
      */
     public void setEventLogger(Consumer<String> eventLogger) {
         this.eventLogger = eventLogger;
+    }
+
+    /**
+     * Sets the observer to receive game events.
+     */
+    public void setObserver(GameObserver observer) {
+        this.observer = observer;
     }
 
     /**

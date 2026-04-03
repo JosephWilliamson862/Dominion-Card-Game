@@ -14,6 +14,9 @@ import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.CardStacks;
 import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi103a.groupk.engine.effects.CardEffectHandler;
+import edu.brandeis.cosi.atg.event.GameObserver;
+import edu.brandeis.cosi.atg.event.PlayCardEvent;
+import edu.brandeis.cosi.atg.event.Event;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,7 +57,7 @@ final class PhaseRunner {
             throws PlayerViolationException {
         
         eventLogger.accept(player.getName() + " enters ACTION phase.");
-
+        
         while (turnState.getAvailableActions() > 0) {
             ArrayList<Card> hand = playerStates.get(currentIdx).getHand();
             List<Card> actionCards = new ArrayList<>();
@@ -80,6 +83,7 @@ final class PhaseRunner {
             }
             if (decision instanceof PlayCardDecision) {
                 PlayCardDecision play = (PlayCardDecision) decision;
+                Engine.notifyObserver(state, new PlayCardEvent(play.card(), player.getName()));
                 eventLogger.accept(player.getName() + " played action card: " + play.card().type().name() + ".");
                 hand.remove(play.card());
                 turnState.getInPlay().add(play.card());

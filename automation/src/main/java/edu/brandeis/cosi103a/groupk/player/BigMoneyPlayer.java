@@ -52,6 +52,7 @@ public final class BigMoneyPlayer implements Player {
      */
     public BigMoneyPlayer(String name) {
         this(name, BigMoneyStrategy.BASIC);
+        
     }
 
     /**

@@ -141,4 +141,18 @@ public final class Supply {
         }
         return new CardStacks(ImmutableMap.copyOf(counts));
     }
+
+    /**
+     * Builds a {@link CardStacks} snapshot of the full current supply.
+     * Used for building supply state in GameStartEvent and GameEndEvent.
+     */
+    public CardStacks buildAllCardStacks() {
+        Map<Card.Type, Integer> counts = new EnumMap<>(Card.Type.class);
+        for (Card.Type t : Card.Type.values()) {
+            if (supply.containsKey(t)) {
+                counts.put(t, supply.getOrDefault(t, 0));
+            }
+        }
+        return new CardStacks(ImmutableMap.copyOf(counts));
+    }
 }

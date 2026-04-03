@@ -13,6 +13,8 @@ import edu.brandeis.cosi103a.groupk.engine.GameStateBuilder;
 import edu.brandeis.cosi103a.groupk.engine.PlayerState;
 import edu.brandeis.cosi103a.groupk.engine.Supply;
 import edu.brandeis.cosi103a.groupk.engine.TurnState;
+import edu.brandeis.cosi103a.groupk.engine.PhaseRunner;
+import edu.brandeis.cosi.atg.event.GameObserver;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +33,8 @@ final class EffectUtils {
         }
         return false;
     }
+
+
 
     static GameState buildStateForPlayer(Player player,
                                          TurnState turnState,
@@ -66,6 +70,7 @@ final class EffectUtils {
             if (!(decision instanceof DiscardCardDecision discardCardDecision)) {
                 throw new PlayerViolationException("Expected DiscardCardDecision or EndPhaseDecision");
             }
+            
             playerState.getHand().remove(discardCardDecision.card());
             playerState.addToDiscard(discardCardDecision.card());
             discarded++;
