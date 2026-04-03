@@ -13,8 +13,8 @@ import edu.brandeis.cosi103a.groupk.engine.GameStateBuilder;
 import edu.brandeis.cosi103a.groupk.engine.PlayerState;
 import edu.brandeis.cosi103a.groupk.engine.Supply;
 import edu.brandeis.cosi103a.groupk.engine.TurnState;
-import edu.brandeis.cosi103a.groupk.engine.PhaseRunner;
 import edu.brandeis.cosi.atg.event.GameObserver;
+import edu.brandeis.cosi.atg.event.DiscardCardEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +49,9 @@ final class EffectUtils {
                                       TurnState turnState,
                                       Supply supply,
                                       DecisionHandler decisionHandler,
-                                      GameStateBuilder stateBuilder) throws PlayerViolationException {
+                                      GameStateBuilder stateBuilder,
+                                      GameObserver observer,
+                                      GameState state) throws PlayerViolationException {
         int discarded = 0;
         while (!playerState.getHand().isEmpty()) {
             ImmutableList.Builder<Decision> options = ImmutableList.builder();
@@ -70,9 +72,12 @@ final class EffectUtils {
             if (!(decision instanceof DiscardCardDecision discardCardDecision)) {
                 throw new PlayerViolationException("Expected DiscardCardDecision or EndPhaseDecision");
             }
-            
-            playerState.getHand().remove(discardCardDecision.card());
-            playerState.addToDiscard(discardCardDecision.card());
+            Card discardedCard = discardCardDecision.card();
+            playerState.getHand().remove(discardedCard);
+            playerState.addToDiscard(discardedCard);
+            if (observer != null) {
+                observer.notifyEvent(state, new DiscardCardEvent(discardedCard.type(), player.getName()));
+            }
             discarded++;
         }
         return discarded;
@@ -84,6 +89,8 @@ final class EffectUtils {
                                   Supply supply,
                                   DecisionHandler decisionHandler,
                                   GameStateBuilder stateBuilder,
+                                  GameObserver observer,
+                                  GameState state,
                                   int count) throws PlayerViolationException {
         for (int i = 0; i < count && !playerState.getHand().isEmpty(); i++) {
             ImmutableList.Builder<Decision> options = ImmutableList.builder();
@@ -99,8 +106,12 @@ final class EffectUtils {
             if (!(decision instanceof DiscardCardDecision discardCardDecision)) {
                 throw new PlayerViolationException("Expected DiscardCardDecision");
             }
-            playerState.getHand().remove(discardCardDecision.card());
-            playerState.addToDiscard(discardCardDecision.card());
+            Card discardedCard = discardCardDecision.card();
+            playerState.getHand().remove(discardedCard);
+            playerState.addToDiscard(discardedCard);
+            if (observer != null) {
+                observer.notifyEvent(state, new DiscardCardEvent(discardedCard.type(), player.getName()));
+            }
         }
     }
 
@@ -110,10 +121,12 @@ final class EffectUtils {
                               Supply supply,
                               DecisionHandler decisionHandler,
                               GameStateBuilder stateBuilder,
+                              GameObserver observer,
+                              GameState state,
                               int targetHandSize) throws PlayerViolationException {
         while (playerState.getHand().size() > targetHandSize) {
             forceDiscardCount(player, playerState, turnState, supply,
-                    decisionHandler, stateBuilder, 1);
+                    decisionHandler, stateBuilder, observer, state, 1);
         }
     }
 

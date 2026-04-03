@@ -1,7 +1,9 @@
 package edu.brandeis.cosi103a.groupk.engine.effects;
 
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
+import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi103a.groupk.engine.DecisionHandler;
 import edu.brandeis.cosi103a.groupk.engine.GameStateBuilder;
 import edu.brandeis.cosi103a.groupk.engine.PlayerState;
@@ -24,14 +26,15 @@ final class BacklogEffect implements ActionCardEffect {
 
     @Override
     public void apply(List<Player> players, TurnState turnState,
-                      List<PlayerState> playerStates, int currentIdx)
+                      List<PlayerState> playerStates, int currentIdx,
+                      GameObserver observer, GameState state)
             throws PlayerViolationException {
         Player player = players.get(currentIdx);
         PlayerState currentState = playerStates.get(currentIdx);
 
         turnState.addAvailableActions(1);
         int discarded = EffectUtils.runOptionalDiscardLoop(
-                player, currentState, turnState, supply, decisionHandler, stateBuilder
+                player, currentState, turnState, supply, decisionHandler, stateBuilder, observer, state
         );
         currentState.drawCards(discarded);
     }

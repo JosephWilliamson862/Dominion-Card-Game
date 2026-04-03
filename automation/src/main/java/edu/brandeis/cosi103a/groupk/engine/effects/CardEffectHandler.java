@@ -7,6 +7,7 @@ import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
+import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi103a.groupk.engine.DecisionHandler;
 import edu.brandeis.cosi103a.groupk.engine.GameStateBuilder;
 import edu.brandeis.cosi103a.groupk.engine.PlayerState;
@@ -28,16 +29,19 @@ import java.util.function.Consumer;
 public final class CardEffectHandler {
 
     private final Map<Card.Type, ActionCardEffect> effects;
+    private final GameStateBuilder stateBuilder;
     private Consumer<String> eventLogger = event -> {};
     private GameObserver observer;
 
     public CardEffectHandler(Supply supply, DecisionHandler decisionHandler,
                       GameStateBuilder stateBuilder) {
+        this.stateBuilder = stateBuilder;
         Map<Card.Type, ActionCardEffect> registry = new HashMap<>();
         EffectResolver resolver = (card, players, turnState, playerStates, currentIdx) -> {
             ActionCardEffect effect = registry.get(card.type());
             if (effect != null) {
-            effect.apply(players, turnState, playerStates, currentIdx);
+            GameState state = stateBuilder.build(players.get(currentIdx), turnState, playerStates.get(currentIdx), supply);
+            effect.apply(players, turnState, playerStates, currentIdx, observer, state);
             }
         };
 
@@ -52,7 +56,7 @@ public final class CardEffectHandler {
             new ParallelizationEffect(decisionHandler, stateBuilder, supply, resolver));
         registry.put(Card.Type.CODE_REVIEW, new CodeReviewEffect());
         registry.put(Card.Type.EVERGREEN_TEST,
-            new EvergreenTestEffectV2(supply, decisionHandler, stateBuilder));
+            new EvergreenTestEffectV2(supply));
         registry.put(Card.Type.SPRINT_PLANNING, new SprintPlanningEffect());
         registry.put(Card.Type.MERGE_CONFLICT,
             new MergeConflictEffect(decisionHandler, stateBuilder, supply));
@@ -87,14 +91,16 @@ public final class CardEffectHandler {
      * @param turnState    the mutable turn state
      * @param playerStates all player states (for cross-player effects)
      * @param currentIdx   index of the current player
+     * @param supply       the game supply
      * @throws PlayerViolationException if the player makes an invalid decision during an effect
      */
     public void applyEffect(Card card, List<Player> players, TurnState turnState,
-                     List<PlayerState> playerStates, int currentIdx)
+                     List<PlayerState> playerStates, int currentIdx, Supply supply)
             throws PlayerViolationException {
         ActionCardEffect effect = effects.get(card.type());
         if (effect != null) {
-            effect.apply(players, turnState, playerStates, currentIdx);
+            GameState state = stateBuilder.build(players.get(currentIdx), turnState, playerStates.get(currentIdx), supply);
+            effect.apply(players, turnState, playerStates, currentIdx, observer, state);
             eventLogger.accept(players.get(currentIdx).getName()
                     + " resolved the effect of " + card.type().name() + ".");
         }

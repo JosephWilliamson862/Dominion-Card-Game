@@ -14,6 +14,7 @@ import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi103a.groupk.engine.effects.CardEffectHandler;
 import edu.brandeis.cosi.atg.event.Event;
 import edu.brandeis.cosi.atg.event.GameStartEvent;
+import edu.brandeis.cosi.atg.event.GameEndEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,7 +83,8 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
         this.decisionHandler = new DecisionHandler();
         this.stateBuilder = new GameStateBuilder();
         this.cardEffectHandler = new CardEffectHandler(supply, decisionHandler, stateBuilder);
-        this.phaseRunner = new PhaseRunner(supply, decisionHandler, cardEffectHandler, stateBuilder);
+        setObserver(observer);
+        this.phaseRunner = new PhaseRunner(supply, decisionHandler, cardEffectHandler, stateBuilder, observer);
         this.scorer = new Scorer();
 
         this.playerStates = new ArrayList<>(numPlayers);
@@ -97,7 +99,7 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
     }
 
 
-    // Sets obesrver for engine and all components that need to emit events
+    // Sets observer for engine and all components that need to emit events
     @Override
     public void setObserver(GameObserver observer) {
         this.observer = observer;
@@ -125,9 +127,6 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
         supply.init(numPlayers);
         initPlayerDecks();
         turnState.setCurrentPlayerIndex(0);
-        ImmutableList<String> playerNames = new ImmutableList.Builder<String>().addAll(players.stream().map(Player::getName).collect(Collectors.toList())).build();
-        GameStartEvent startEvent = new GameStartEvent(playerNames, supply.buildAllCardStacks());
-        observer.notifyEvent(stateBuilder.build(players.get(0), turnState, playerStates.get(0), supply), startEvent);
         int turnCount = 0;
 
         // Game loop: take turns until game end (Framework pile empty) or max turns
@@ -143,6 +142,13 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
             int currentVp = VictoryPointCalculator.computeOwnedCardVp(currentPlayerState.getAllCards());
             eventLogger.accept("\n--- " + currentPlayer.getName() + "'s Turn ---");
             eventLogger.accept(String.format(TURN_START_VP_FORMAT, currentVp));
+
+            if (turnCount == 1) {
+                turnState.reset();
+                ImmutableList<String> playerNames = new ImmutableList.Builder<String>().addAll(players.stream().map(Player::getName).collect(Collectors.toList())).build();
+                GameStartEvent startEvent = new GameStartEvent(playerNames, supply.buildAllCardStacks());
+                notifyObserver(stateBuilder.build(players.get(0), turnState, playerStates.get(0), supply), startEvent);
+            }
 
             // ACTION phase
             turnState.reset();
@@ -168,8 +174,10 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
             phaseRunner.runCleanup(turnState, currentPlayerState);
             turnState.advancePlayer(numPlayers);
         }
-        // TODO
-        return scorer.buildGameResult(players, playerStates);
+        GameResult result = scorer.buildGameResult(players, playerStates);
+        GameEndEvent endEvent = new GameEndEvent(supply.buildAllCardStacks(), result);
+        notifyObserver(stateBuilder.build(players.get(0), turnState, playerStates.get(0), supply), endEvent);
+        return result;
     }
 
     /**

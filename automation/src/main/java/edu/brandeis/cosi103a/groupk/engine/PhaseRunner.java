@@ -34,19 +34,34 @@ final class PhaseRunner {
     private final CardEffectHandler cardEffectHandler;
     private final GameStateBuilder stateBuilder;
     private Consumer<String> eventLogger = event -> {}; // Default silent logger
+    private GameObserver observer;
 
     PhaseRunner(Supply supply, DecisionHandler decisionHandler,
-                CardEffectHandler cardEffectHandler, GameStateBuilder stateBuilder) {
+                CardEffectHandler cardEffectHandler, GameStateBuilder stateBuilder, GameObserver observer) {
         this.supply = supply;
         this.decisionHandler = decisionHandler;
         this.cardEffectHandler = cardEffectHandler;
         this.stateBuilder = stateBuilder;
+        setObserver(observer);
     }
     /**
      * Sets the event logger for broadcasting game events to the harness.
      */
     void setEventLogger(Consumer<String> eventLogger) {
         this.eventLogger = eventLogger;
+    }
+
+    /**
+     * Sets the observer to receive game events.
+     */
+    void setObserver(GameObserver observer) {
+        this.observer = observer;
+    }
+
+    void notifyObserver(GameState state, Event event) {
+        if (observer != null) {
+            observer.notifyEvent(state, event);
+        }
     }
     /**
      * Runs the ACTION phase: the player may play action cards from hand
@@ -83,12 +98,12 @@ final class PhaseRunner {
             }
             if (decision instanceof PlayCardDecision) {
                 PlayCardDecision play = (PlayCardDecision) decision;
-                Engine.notifyObserver(state, new PlayCardEvent(play.card(), player.getName()));
+                notifyObserver(state, new PlayCardEvent(play.card(), player.getName()));
                 eventLogger.accept(player.getName() + " played action card: " + play.card().type().name() + ".");
                 hand.remove(play.card());
                 turnState.getInPlay().add(play.card());
                 turnState.decrementAvailableActions();
-                cardEffectHandler.applyEffect(play.card(), players, turnState, playerStates, currentIdx);
+                cardEffectHandler.applyEffect(play.card(), players, turnState, playerStates, currentIdx, supply);
             }
         }
     }

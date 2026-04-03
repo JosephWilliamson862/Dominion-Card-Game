@@ -41,7 +41,7 @@ public class PhaseRunnerTest {
         decisionHandler = new DecisionHandler();
         stateBuilder = new GameStateBuilder();
         cardEffectHandler = new CardEffectHandler(supply, decisionHandler, stateBuilder);
-        phaseRunner = new PhaseRunner(supply, decisionHandler, cardEffectHandler, stateBuilder);
+        phaseRunner = new PhaseRunner(supply, decisionHandler, cardEffectHandler, stateBuilder, null);
         turnState = new TurnState();
         turnState.reset();
     }

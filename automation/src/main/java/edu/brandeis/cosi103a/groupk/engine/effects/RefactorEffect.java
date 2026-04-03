@@ -38,7 +38,8 @@ final class RefactorEffect implements ActionCardEffect {
 
     @Override
     public void apply(List<Player> players, TurnState turnState,
-                      List<PlayerState> playerStates, int currentIdx)
+                      List<PlayerState> playerStates, int currentIdx,
+                      edu.brandeis.cosi.atg.event.GameObserver observer, GameState observerState)
             throws PlayerViolationException {
         Player player = players.get(currentIdx);
         ArrayList<Card> hand = playerStates.get(currentIdx).getHand();

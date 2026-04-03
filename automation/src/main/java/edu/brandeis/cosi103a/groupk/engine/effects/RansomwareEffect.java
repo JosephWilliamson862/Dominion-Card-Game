@@ -6,6 +6,7 @@ import edu.brandeis.cosi.atg.decisions.ChooseEffectDecision;
 import edu.brandeis.cosi.atg.decisions.Decision;
 import edu.brandeis.cosi.atg.decisions.GainCardDecision;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi103a.groupk.engine.DecisionHandler;
@@ -30,7 +31,7 @@ final class RansomwareEffect implements ActionCardEffect {
 
     @Override
     public void apply(List<Player> players, TurnState turnState,
-                      List<PlayerState> playerStates, int currentIdx)
+                      List<PlayerState> playerStates, int currentIdx, GameObserver observer, GameState state)
             throws PlayerViolationException {
         playerStates.get(currentIdx).drawCards(3);
 
@@ -45,7 +46,6 @@ final class RansomwareEffect implements ActionCardEffect {
                     new ChooseEffectDecision(ChooseEffectDecision.Effect.RANSOMWARE_DISCARD_TWO),
                     new ChooseEffectDecision(ChooseEffectDecision.Effect.RANSOMWARE_GAIN_BUG)
             );
-            GameState state = stateBuilder.build(targetPlayer, turnState, targetState, supply);
             Decision decision = decisionHandler.getValidDecision(targetPlayer, state, options);
 
             if (!(decision instanceof ChooseEffectDecision chooseEffectDecision)) {
@@ -55,7 +55,7 @@ final class RansomwareEffect implements ActionCardEffect {
             if (chooseEffectDecision.effect() == ChooseEffectDecision.Effect.RANSOMWARE_DISCARD_TWO) {
                 EffectUtils.forceDiscardCount(
                         targetPlayer, targetState, turnState, supply,
-                        decisionHandler, stateBuilder, 2
+                        decisionHandler, stateBuilder, observer, state, 2
                 );
             } else if (chooseEffectDecision.effect() == ChooseEffectDecision.Effect.RANSOMWARE_GAIN_BUG) {
                 if (supply.isAvailable(Card.Type.BUG)) {
