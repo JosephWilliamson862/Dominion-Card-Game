@@ -41,7 +41,7 @@ public class SupplyTest {
     @Test
     public void takeDecrementsCount() {
         int before = supply.getCount(Card.Type.BITCOIN);
-        Card card = supply.take(Card.Type.BITCOIN);
+        Card card = supply.take(Card.Type.BITCOIN, null, null, "");
         assertNotNull(card);
         assertEquals(Card.Type.BITCOIN, card.type());
         assertEquals(before - 1, supply.getCount(Card.Type.BITCOIN));
@@ -51,16 +51,16 @@ public class SupplyTest {
     public void takeFromEmptyReturnsNull() {
         // Exhaust all Frameworks (8 total)
         for (int i = 0; i < 8; i++) {
-            assertNotNull(supply.take(Card.Type.FRAMEWORK));
+            assertNotNull(supply.take(Card.Type.FRAMEWORK, null, null, ""));
         }
-        assertNull(supply.take(Card.Type.FRAMEWORK));
+        assertNull(supply.take(Card.Type.FRAMEWORK, null, null, ""));
     }
 
     @Test
     public void isFrameworkPileEmptyAfterExhausted() {
         assertFalse(supply.isFrameworkPileEmpty());
         for (int i = 0; i < 8; i++) {
-            supply.take(Card.Type.FRAMEWORK);
+            supply.take(Card.Type.FRAMEWORK, null, null, "");
         }
         assertTrue(supply.isFrameworkPileEmpty());
     }
@@ -94,7 +94,7 @@ public class SupplyTest {
     public void cardIdsAreUnique() {
         Set<Integer> ids = new HashSet<>();
         for (int i = 0; i < 10; i++) {
-            Card card = supply.take(Card.Type.BITCOIN);
+            Card card = supply.take(Card.Type.BITCOIN, null, null, "");
             assertNotNull(card);
             assertTrue("Duplicate card id: " + card.id(), ids.add(card.id()));
         }

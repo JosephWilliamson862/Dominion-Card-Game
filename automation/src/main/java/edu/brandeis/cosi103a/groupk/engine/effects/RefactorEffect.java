@@ -9,6 +9,7 @@ import edu.brandeis.cosi.atg.decisions.Decision;
 import edu.brandeis.cosi.atg.decisions.GainCardDecision;
 import edu.brandeis.cosi.atg.decisions.TrashCardDecision;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
+import edu.brandeis.cosi.atg.event.TrashCardEvent;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi103a.groupk.engine.DecisionHandler;
@@ -58,11 +59,14 @@ final class RefactorEffect implements ActionCardEffect {
         if (!(decision instanceof TrashCardDecision)) {
             throw new PlayerViolationException("Refactor requires TrashCardDecision");
         }
-        TrashCardDecision trash = (TrashCardDecision) decision;
-        hand.remove(trash.card());
+        TrashCardDecision trashed = (TrashCardDecision) decision;
+        if (observer != null) {
+            observer.notifyEvent(state, new TrashCardEvent(trashed.card().type(), player.getName()));
+        }
+        hand.remove(trashed.card());
 
         // Step 2: Player chooses a card to gain (cost <= trashed card cost + 2)
-        int maxCost = trash.card().type().cost() + 2;
+        int maxCost = trashed.card().type().cost() + 2;
         ImmutableList.Builder<Decision> gainOpts = ImmutableList.builder();
         for (Card.Type t : Card.Type.values()) {
             if (t == Card.Type.BUG) continue;
@@ -79,9 +83,9 @@ final class RefactorEffect implements ActionCardEffect {
             throw new PlayerViolationException("Refactor gain requires GainCardDecision");
         }
         GainCardDecision gd = (GainCardDecision) gainDecision;
-        Card gained = supply.take(gd.cardType());
+        Card gained = supply.take(gd.cardType(), observer, gainState, player.getName());
         if (gained != null) {
-            playerStates.get(currentIdx).addToDiscard(gained);
+            EffectUtils.gainCardToDiscard(playerStates.get(currentIdx), gained);
         }
     }
 }

@@ -13,8 +13,7 @@ import edu.brandeis.cosi103a.groupk.engine.GameStateBuilder;
 import edu.brandeis.cosi103a.groupk.engine.PlayerState;
 import edu.brandeis.cosi103a.groupk.engine.Supply;
 import edu.brandeis.cosi103a.groupk.engine.TurnState;
-import edu.brandeis.cosi.atg.event.GameObserver;
-import edu.brandeis.cosi.atg.event.DiscardCardEvent;
+import edu.brandeis.cosi.atg.event.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +22,14 @@ import java.util.function.Consumer;
 final class EffectUtils {
 
     private EffectUtils() {
+    }
+
+    static GameState buildStateForPlayer(Player player,
+                                         TurnState turnState,
+                                         PlayerState playerState,
+                                         Supply supply,
+                                         GameStateBuilder stateBuilder) {
+        return stateBuilder.build(player, turnState, playerState, supply);
     }
 
     static boolean hasMonitoring(PlayerState playerState) {
@@ -34,14 +41,10 @@ final class EffectUtils {
         return false;
     }
 
-
-
-    static GameState buildStateForPlayer(Player player,
-                                         TurnState turnState,
-                                         PlayerState playerState,
-                                         Supply supply,
-                                         GameStateBuilder stateBuilder) {
-        return stateBuilder.build(player, turnState, playerState, supply);
+    static void notifyObserver(GameState state, Event event, GameObserver observer) {
+        if (observer != null) {
+            observer.notifyEvent(state, event);
+        }
     }
 
     static int runOptionalDiscardLoop(Player player,
@@ -148,5 +151,13 @@ final class EffectUtils {
             }
         }
         return targets;
+    }
+
+    /**
+     * Adds a card to a player's discard pile and notifies the observer.
+     * Used when a player gains a card through card effects.
+     */
+    static void gainCardToDiscard(PlayerState playerState, Card card) {
+        playerState.addToDiscard(card);
     }
 }

@@ -26,7 +26,7 @@ public final class ConsolePlayer implements Player {
 
     private final String name;
     private final Reader input;
-    
+    private GameObserver observer;
     private final Appendable output;
 
     /**
@@ -35,11 +35,20 @@ public final class ConsolePlayer implements Player {
      * @param name   player name
      * @param input  source of user input (e.g. System.in wrapped in InputStreamReader, or StringReader in tests)
      * @param output destination for prompts and messages (e.g. System.out, or StringBuilder in tests)
+     * 
      */
     public ConsolePlayer(String name, Reader input, Appendable output) {
         this.name = Objects.requireNonNull(name);
         this.input = Objects.requireNonNull(input);
         this.output = Objects.requireNonNull(output);
+    }
+
+    /**
+     * Constructor that adds observer
+     */
+    public ConsolePlayer(String name, Reader input, Appendable output, GameObserver observer) {
+        this(name, input, output);
+        this.observer = observer;
     }
 
     @Override
@@ -105,6 +114,6 @@ public final class ConsolePlayer implements Player {
 
     @Override
     public Optional<GameObserver> getObserver() {
-        return Optional.empty();
+        return Optional.ofNullable(this.observer);
     }
 }

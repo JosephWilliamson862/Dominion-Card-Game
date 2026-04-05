@@ -21,6 +21,7 @@ public final class NetworkPlayerClient implements Player {
 
     private final String displayName;
     private final PlayerServerConnection connection;
+    private GameObserver observer;
 
     public NetworkPlayerClient(String baseUrl, String playerUuid, String displayName) {
         this.connection = new HttpPlayerServerConnection(
@@ -29,9 +30,30 @@ public final class NetworkPlayerClient implements Player {
         this.displayName = Objects.requireNonNull(displayName, "displayName");
     }
 
+    /**
+     * Constructor with observer if needed
+     */
+    public NetworkPlayerClient(String baseUrl, String playerUuid, String displayName, GameObserver observer) {
+        this.connection = new HttpPlayerServerConnection(
+                Objects.requireNonNull(baseUrl, "baseUrl"),
+                Objects.requireNonNull(playerUuid, "playerUuid"));
+        this.displayName = Objects.requireNonNull(displayName, "displayName");
+        this.observer = Objects.requireNonNull(observer, "observer");
+    }
+
     NetworkPlayerClient(PlayerServerConnection connection, String displayName) {
         this.connection = Objects.requireNonNull(connection, "connection");
         this.displayName = Objects.requireNonNull(displayName, "displayName");
+    }
+
+    /**
+     * Constructor with observer if needed
+     */
+
+    NetworkPlayerClient(PlayerServerConnection connection, String displayName, GameObserver observer) {
+        this.connection = Objects.requireNonNull(connection, "connection");
+        this.displayName = Objects.requireNonNull(displayName, "displayName");
+        this.observer = Objects.requireNonNull(observer, "observer");
     }
 
     @Override
@@ -81,6 +103,6 @@ public final class NetworkPlayerClient implements Player {
 
     @Override
     public Optional<GameObserver> getObserver() {
-        return Optional.empty();
+        return Optional.ofNullable(this.observer);
     }
 }

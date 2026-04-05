@@ -15,6 +15,7 @@ import edu.brandeis.cosi103a.groupk.engine.effects.CardEffectHandler;
 import edu.brandeis.cosi.atg.event.Event;
 import edu.brandeis.cosi.atg.event.GameStartEvent;
 import edu.brandeis.cosi.atg.event.GameEndEvent;
+import edu.brandeis.cosi.atg.event.EndTurnEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -173,6 +174,9 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
             // CLEANUP: discard hand and in-play, draw up to 5
             phaseRunner.runCleanup(turnState, currentPlayerState);
             turnState.advancePlayer(numPlayers);
+            EndTurnEvent turnEndEvent = new EndTurnEvent();
+            GameState endTurnState = stateBuilder.build(players.get(0), turnState, playerStates.get(0), supply);
+            notifyObserver(endTurnState, turnEndEvent);
         }
         GameResult result = scorer.buildGameResult(players, playerStates);
         GameEndEvent endEvent = new GameEndEvent(supply.buildAllCardStacks(), result);

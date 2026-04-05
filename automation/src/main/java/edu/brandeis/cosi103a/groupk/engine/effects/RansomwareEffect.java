@@ -65,9 +65,9 @@ final class RansomwareEffect implements ActionCardEffect {
                             || gainCardDecision.cardType() != Card.Type.BUG) {
                         throw new PlayerViolationException("Ransomware bug gain requires GainCardDecision(BUG)");
                     }
-                    Card bug = supply.take(Card.Type.BUG);
+                    Card bug = supply.take(Card.Type.BUG, observer, state, targetPlayer.getName());
                     if (bug != null) {
-                        targetState.addToDiscard(bug);
+                        EffectUtils.gainCardToDiscard(targetState, bug);
                     }
                 }
             } else {

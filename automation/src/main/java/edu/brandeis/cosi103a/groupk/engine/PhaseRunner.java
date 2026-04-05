@@ -175,7 +175,7 @@ final class PhaseRunner {
                 if (!supply.isAvailable(t) || effectiveCost > turnState.getSpendableMoney()) {
                     throw new PlayerViolationException("Invalid buy");
                 }
-                Card bought = supply.take(t);
+                Card bought = supply.take(t, observer, state, player.getName());
                 if (bought != null) {
                     eventLogger.accept(player.getName() + " bought card: " + t.name()
                             + " for $" + effectiveCost + ".");

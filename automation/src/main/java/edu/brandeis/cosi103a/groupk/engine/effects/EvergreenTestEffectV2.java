@@ -33,9 +33,9 @@ final class EvergreenTestEffectV2 implements ActionCardEffect {
             if (!supply.isAvailable(Card.Type.BUG)) {
                 break;
             }
-            Card bug = supply.take(Card.Type.BUG);
+            Card bug = supply.take(Card.Type.BUG, observer, state, players.get(targetIdx).getName());
             if (bug != null) {
-                playerStates.get(targetIdx).addToDiscard(bug);
+                EffectUtils.gainCardToDiscard(playerStates.get(targetIdx), bug);
             }
         }
     }

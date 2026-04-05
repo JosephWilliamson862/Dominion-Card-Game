@@ -4,8 +4,10 @@
 package edu.brandeis.cosi103a.groupk.engine;
 
 import com.google.common.collect.ImmutableMap;
+
 import edu.brandeis.cosi.atg.cards.Card;
-import edu.brandeis.cosi.atg.state.CardStacks;
+import edu.brandeis.cosi.atg.event.*;
+import edu.brandeis.cosi.atg.state.*;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -87,9 +89,12 @@ public final class Supply {
      * @param type the card type to take
      * @return the newly created card, or {@code null} if the supply is empty for that type
      */
-    public Card take(Card.Type type) {
+    public Card take(Card.Type type, GameObserver observer, GameState state, String PlayerName) {
         int count = supply.getOrDefault(type, 0);
         if (count <= 0) return null;
+        if (observer != null) {
+            observer.notifyEvent(state, new GainCardEvent(type, PlayerName));
+        }
         supply.put(type, count - 1);
         return new Card(type, nextCardId++);
     }

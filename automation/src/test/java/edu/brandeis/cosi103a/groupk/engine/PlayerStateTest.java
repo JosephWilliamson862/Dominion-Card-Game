@@ -40,9 +40,9 @@ public class PlayerStateTest {
     @Test
     public void drawCardsReshufflesDiscard() {
         // Start with empty deck, put cards in discard
-        Card c1 = supply.take(Card.Type.BITCOIN);
-        Card c2 = supply.take(Card.Type.BITCOIN);
-        Card c3 = supply.take(Card.Type.BITCOIN);
+        Card c1 = supply.take(Card.Type.BITCOIN, null, null, "");
+        Card c2 = supply.take(Card.Type.BITCOIN, null, null, "");
+        Card c3 = supply.take(Card.Type.BITCOIN, null, null, "");
         playerState.addToDiscard(c1);
         playerState.addToDiscard(c2);
         playerState.addToDiscard(c3);
@@ -77,7 +77,7 @@ public class PlayerStateTest {
 
     @Test
     public void addToDiscard() {
-        Card card = supply.take(Card.Type.ETHEREUM);
+        Card card = supply.take(Card.Type.ETHEREUM, null, null, "");
         assertNotNull(card);
         playerState.addToDiscard(card);
         assertTrue(playerState.getAllCards().contains(card));
@@ -93,8 +93,8 @@ public class PlayerStateTest {
 
         // Simulate some in-play cards
         List<Card> inPlay = new ArrayList<>();
-        inPlay.add(supply.take(Card.Type.METHOD));
-        inPlay.add(supply.take(Card.Type.METHOD));
+        inPlay.add(supply.take(Card.Type.METHOD, null, null, ""));
+        inPlay.add(supply.take(Card.Type.METHOD, null, null, ""));
 
         // Cleanup: discard hand + inPlay, draw 5 new
         playerState.cleanup(inPlay, 5);
@@ -108,7 +108,7 @@ public class PlayerStateTest {
         List<Card> starting = supply.createStartingCards(Card.Type.BITCOIN, 8);
         playerState.initDeck(starting, 3);
         // 3 in hand, 5 in deck
-        Card extra = supply.take(Card.Type.ETHEREUM);
+        Card extra = supply.take(Card.Type.ETHEREUM, null, null, "");
         playerState.addToDiscard(extra);
         // 3 hand + 5 deck + 1 discard = 9
         assertEquals(9, playerState.getAllCards().size());

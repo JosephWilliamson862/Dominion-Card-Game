@@ -37,8 +37,8 @@ public class GameStateBuilderTest {
 
         // Set up PlayerState with known hand
         PlayerState playerState = new PlayerState(new Random(42));
-        Card handCard1 = supply.take(Card.Type.ETHEREUM);
-        Card handCard2 = supply.take(Card.Type.DOGECOIN);
+        Card handCard1 = supply.take(Card.Type.ETHEREUM, null, null, "");
+        Card handCard2 = supply.take(Card.Type.DOGECOIN, null, null, "");
         playerState.addToDiscard(handCard1);
         playerState.addToDiscard(handCard2);
         playerState.drawCards(2); // move from discard to hand via reshuffle
