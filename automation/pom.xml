@@ -11,25 +11,13 @@
     <relativePath>../pom.xml</relativePath>
   </parent>
 
-  <artifactId>automation</artifactId>
+  <artifactId>automation-parent</artifactId>
+  <packaging>pom</packaging>
 
-  <name>automation</name>
-  <!-- FIXME change it to the project's website -->
-  <url>http://www.example.com</url>
+  <name>automation-parent</name>
 
-  <dependencies>
-    <dependency>
-      <groupId>junit</groupId>
-      <artifactId>junit</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>io.github.brandeis-cosi-103a</groupId>
-      <artifactId>atg-api</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>com.fasterxml.jackson.datatype</groupId>
-      <artifactId>jackson-datatype-guava</artifactId>
-    </dependency>
-  </dependencies>
+  <modules>
+    <module>core</module>
+    <module>server</module>
+  </modules>
 </project>
