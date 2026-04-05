@@ -1,3 +1,6 @@
+# Maven / Gradle build output (any module)
+target/
+
 # Compiled class file
 *.class
 
