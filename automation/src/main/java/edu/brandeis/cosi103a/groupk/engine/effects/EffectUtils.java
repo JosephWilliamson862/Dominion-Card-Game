@@ -25,10 +25,10 @@ final class EffectUtils {
     }
 
     static GameState buildStateForPlayer(Player player,
-                                         TurnState turnState,
-                                         PlayerState playerState,
-                                         Supply supply,
-                                         GameStateBuilder stateBuilder) {
+            TurnState turnState,
+            PlayerState playerState,
+            Supply supply,
+            GameStateBuilder stateBuilder) {
         return stateBuilder.build(player, turnState, playerState, supply);
     }
 
@@ -48,13 +48,13 @@ final class EffectUtils {
     }
 
     static int runOptionalDiscardLoop(Player player,
-                                      PlayerState playerState,
-                                      TurnState turnState,
-                                      Supply supply,
-                                      DecisionHandler decisionHandler,
-                                      GameStateBuilder stateBuilder,
-                                      GameObserver observer,
-                                      GameState state) throws PlayerViolationException {
+            PlayerState playerState,
+            TurnState turnState,
+            Supply supply,
+            DecisionHandler decisionHandler,
+            GameStateBuilder stateBuilder,
+            GameObserver observer,
+            GameState state) throws PlayerViolationException {
         int discarded = 0;
         while (!playerState.getHand().isEmpty()) {
             ImmutableList.Builder<Decision> options = ImmutableList.builder();
@@ -66,8 +66,7 @@ final class EffectUtils {
             Decision decision = decisionHandler.getValidDecision(
                     player,
                     buildStateForPlayer(player, turnState, playerState, supply, stateBuilder),
-                    options.build()
-            );
+                    options.build());
 
             if (decision instanceof EndPhaseDecision) {
                 break;
@@ -78,23 +77,21 @@ final class EffectUtils {
             Card discardedCard = discardCardDecision.card();
             playerState.getHand().remove(discardedCard);
             playerState.addToDiscard(discardedCard);
-            if (observer != null) {
-                observer.notifyEvent(state, new DiscardCardEvent(discardedCard.type(), player.getName()));
-            }
+            notifyObserver(state, new DiscardCardEvent(discardedCard.type(), player.getName()), observer);
             discarded++;
         }
         return discarded;
     }
 
     static void forceDiscardCount(Player player,
-                                  PlayerState playerState,
-                                  TurnState turnState,
-                                  Supply supply,
-                                  DecisionHandler decisionHandler,
-                                  GameStateBuilder stateBuilder,
-                                  GameObserver observer,
-                                  GameState state,
-                                  int count) throws PlayerViolationException {
+            PlayerState playerState,
+            TurnState turnState,
+            Supply supply,
+            DecisionHandler decisionHandler,
+            GameStateBuilder stateBuilder,
+            GameObserver observer,
+            GameState state,
+            int count) throws PlayerViolationException {
         for (int i = 0; i < count && !playerState.getHand().isEmpty(); i++) {
             ImmutableList.Builder<Decision> options = ImmutableList.builder();
             for (Card card : playerState.getHand()) {
@@ -103,8 +100,7 @@ final class EffectUtils {
             Decision decision = decisionHandler.getValidDecision(
                     player,
                     buildStateForPlayer(player, turnState, playerState, supply, stateBuilder),
-                    options.build()
-            );
+                    options.build());
 
             if (!(decision instanceof DiscardCardDecision discardCardDecision)) {
                 throw new PlayerViolationException("Expected DiscardCardDecision");
@@ -112,21 +108,19 @@ final class EffectUtils {
             Card discardedCard = discardCardDecision.card();
             playerState.getHand().remove(discardedCard);
             playerState.addToDiscard(discardedCard);
-            if (observer != null) {
-                observer.notifyEvent(state, new DiscardCardEvent(discardedCard.type(), player.getName()));
-            }
+            notifyObserver(state, new DiscardCardEvent(discardedCard.type(), player.getName()), observer);
         }
     }
 
     static void discardDownTo(Player player,
-                              PlayerState playerState,
-                              TurnState turnState,
-                              Supply supply,
-                              DecisionHandler decisionHandler,
-                              GameStateBuilder stateBuilder,
-                              GameObserver observer,
-                              GameState state,
-                              int targetHandSize) throws PlayerViolationException {
+            PlayerState playerState,
+            TurnState turnState,
+            Supply supply,
+            DecisionHandler decisionHandler,
+            GameStateBuilder stateBuilder,
+            GameObserver observer,
+            GameState state,
+            int targetHandSize) throws PlayerViolationException {
         while (playerState.getHand().size() > targetHandSize) {
             forceDiscardCount(player, playerState, turnState, supply,
                     decisionHandler, stateBuilder, observer, state, 1);
@@ -134,10 +128,10 @@ final class EffectUtils {
     }
 
     static List<Integer> unprotectedOpponents(List<PlayerState> playerStates,
-                                              int currentIdx,
-                                              Consumer<String> eventLogger,
-                                              List<Player> players,
-                                              String attackName) {
+            int currentIdx,
+            Consumer<String> eventLogger,
+            List<Player> players,
+            String attackName) {
         List<Integer> targets = new ArrayList<>();
         for (int i = 0; i < playerStates.size(); i++) {
             if (i == currentIdx) {

@@ -70,8 +70,7 @@ public class PlayerServerController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
         try {
-            // When atg-api 2.x: player.getObserver().ifPresent(o -> o.notifyEvent(request.getState(), request.getEvent()));
-            // For 1.x there is no getObserver; no-op.
+            player.getObserver().ifPresent(o -> o.notifyEvent(request.getState(), request.getEvent()));
             return ResponseEntity.ok().build();
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
