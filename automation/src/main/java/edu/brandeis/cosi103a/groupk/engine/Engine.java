@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import com.google.common.collect.ImmutableList;
 
@@ -146,7 +145,7 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
 
             if (turnCount == 1) {
                 turnState.reset();
-                ImmutableList<String> playerNames = new ImmutableList.Builder<String>().addAll(players.stream().map(Player::getName).collect(Collectors.toList())).build();
+                ImmutableList<String> playerNames = players.stream().map(Player::getName).collect(ImmutableList.toImmutableList());
                 GameStartEvent startEvent = new GameStartEvent(playerNames, supply.buildAllCardStacks());
                 notifyObserver(stateBuilder.build(players.get(0), turnState, playerStates.get(0), supply), startEvent);
             }
