@@ -140,7 +140,7 @@ public class CardEffectHandlerTest {
     public void codeReviewAddsActionsAndDrawsCard() throws PlayerViolationException {
         // Give current player 1 card in deck (via discard->reshuffle) so draw works
         PlayerState ps = new PlayerState(new Random(42));
-        Card deckCard = supply.take(Card.Type.BITCOIN);
+        Card deckCard = supply.take(Card.Type.BITCOIN, null, null, "");
         ps.addToDiscard(deckCard);
         // hand is empty, 1 card in discard
 
@@ -151,7 +151,7 @@ public class CardEffectHandlerTest {
         int actionsBefore = turnState.getAvailableActions(); // 1
 
         Card codeReview = new Card(Card.Type.CODE_REVIEW, 9999);
-        handler.applyEffect(codeReview, players, turnState, states, 0);
+        handler.applyEffect(codeReview, players, turnState, states, 0, supply);
 
         assertEquals(actionsBefore + 2, turnState.getAvailableActions());
         // The card from discard should have been drawn to hand
@@ -164,8 +164,8 @@ public class CardEffectHandlerTest {
     public void evergreenTestDrawsTwoAndGivesBugs() throws PlayerViolationException {
         // Set up 2 players. Current player has 2 cards to draw.
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
 
         PlayerState opponent = new PlayerState(new Random(43));
 
@@ -178,7 +178,7 @@ public class CardEffectHandlerTest {
         int bugsBefore = supply.getCount(Card.Type.BUG);
 
         Card evergreenTest = new Card(Card.Type.EVERGREEN_TEST, 9998);
-        handler.applyEffect(evergreenTest, players, turnState, states, 0);
+        handler.applyEffect(evergreenTest, players, turnState, states, 0, supply);
 
         // Current player drew 2 cards
         assertEquals(2, current.getHand().size());
@@ -191,12 +191,12 @@ public class CardEffectHandlerTest {
     public void evergreenTestNoBugsLeftSkipsOpponents() throws PlayerViolationException {
         // Exhaust all Bug cards
         while (supply.isAvailable(Card.Type.BUG)) {
-            supply.take(Card.Type.BUG);
+            supply.take(Card.Type.BUG, null, null, "");
         }
 
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
 
         PlayerState opponent = new PlayerState(new Random(43));
 
@@ -206,7 +206,7 @@ public class CardEffectHandlerTest {
         List<Player> players = List.of(FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER);
 
         Card evergreenTest = new Card(Card.Type.EVERGREEN_TEST, 9997);
-        handler.applyEffect(evergreenTest, players, turnState, states, 0);
+        handler.applyEffect(evergreenTest, players, turnState, states, 0, supply);
 
         // Current player still drew 2
         assertEquals(2, current.getHand().size());
@@ -219,7 +219,7 @@ public class CardEffectHandlerTest {
     @Test
     public void refactorTrashesAndGains() throws PlayerViolationException {
         // Give current player a BITCOIN (cost 0) in hand. Refactor lets gain up to cost+2=2.
-        Card bitcoin = supply.take(Card.Type.BITCOIN);
+        Card bitcoin = supply.take(Card.Type.BITCOIN, null, null, "");
         PlayerState ps = playerWithHand(bitcoin);
 
         List<PlayerState> states = new ArrayList<>();
@@ -229,7 +229,7 @@ public class CardEffectHandlerTest {
         int handBefore = ps.getHand().size(); // 1
 
         Card refactor = new Card(Card.Type.REFACTOR, 9996);
-        handler.applyEffect(refactor, players, turnState, states, 0);
+        handler.applyEffect(refactor, players, turnState, states, 0, supply);
 
         // Hand shrinks by 1 (trashed the Bitcoin)
         assertEquals(handBefore - 1, ps.getHand().size());
@@ -249,7 +249,7 @@ public class CardEffectHandlerTest {
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
         Card refactor = new Card(Card.Type.REFACTOR, 9995);
-        handler.applyEffect(refactor, players, turnState, states, 0);
+        handler.applyEffect(refactor, players, turnState, states, 0, supply);
 
         assertEquals(0, ps.getHand().size());
         assertEquals(0, ps.getAllCards().size());
@@ -265,7 +265,7 @@ public class CardEffectHandlerTest {
             }
             if (type.cost() <= 2) {
                 while (supply.isAvailable(type)) {
-                    supply.take(type);
+                    supply.take(type, null, null, "");
                 }
             }
         }
@@ -280,7 +280,7 @@ public class CardEffectHandlerTest {
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
         Card refactor = new Card(Card.Type.REFACTOR, 9994);
-        handler.applyEffect(refactor, players, turnState, states, 0);
+        handler.applyEffect(refactor, players, turnState, states, 0, supply);
 
         // Hand shrinks by 1 (trashed)
         assertEquals(0, ps.getHand().size());
@@ -299,7 +299,7 @@ public class CardEffectHandlerTest {
 
         // BITCOIN is a money card, not registered in the effect map
         Card bitcoin = new Card(Card.Type.BITCOIN, 9993);
-        handler.applyEffect(bitcoin, players, turnState, states, 0);
+        handler.applyEffect(bitcoin, players, turnState, states, 0, supply);
 
         // No crash, no state change
         assertEquals(0, ps.getHand().size());
@@ -318,7 +318,7 @@ public class CardEffectHandlerTest {
         int actionsBefore = turnState.getAvailableActions();
 
         Card codeReview = new Card(Card.Type.CODE_REVIEW, 9001);
-        handler.applyEffect(codeReview, players, turnState, states, 0);
+        handler.applyEffect(codeReview, players, turnState, states, 0, supply);
 
         // Actions still increase
         assertEquals(actionsBefore + 2, turnState.getAvailableActions());
@@ -330,12 +330,12 @@ public class CardEffectHandlerTest {
     @Test
     public void evergreenTestOpponentWithMonitoringAvoidsBug() throws PlayerViolationException {
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
 
         PlayerState opponent = new PlayerState(new Random(43));
         // Give opponent MONITORING in hand
-        opponent.addToDiscard(supply.take(Card.Type.MONITORING));
+        opponent.addToDiscard(supply.take(Card.Type.MONITORING, null, null, ""));
         opponent.drawCards(1);
 
         List<PlayerState> states = List.of(current, opponent);
@@ -344,7 +344,7 @@ public class CardEffectHandlerTest {
         int bugsBefore = supply.getCount(Card.Type.BUG);
 
         Card evergreenTest = new Card(Card.Type.EVERGREEN_TEST, 9100);
-        handler.applyEffect(evergreenTest, players, turnState, states, 0);
+        handler.applyEffect(evergreenTest, players, turnState, states, 0, supply);
 
         // Current player drew 2
         assertEquals(2, current.getHand().size());
@@ -357,8 +357,8 @@ public class CardEffectHandlerTest {
     @Test
     public void evergreenTestMultipleOpponentsAllGetBugs() throws PlayerViolationException {
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
 
         PlayerState opp1 = new PlayerState(new Random(43));
         PlayerState opp2 = new PlayerState(new Random(44));
@@ -369,7 +369,7 @@ public class CardEffectHandlerTest {
         int bugsBefore = supply.getCount(Card.Type.BUG);
 
         Card evergreenTest = new Card(Card.Type.EVERGREEN_TEST, 9101);
-        handler.applyEffect(evergreenTest, players, turnState, states, 0);
+        handler.applyEffect(evergreenTest, players, turnState, states, 0, supply);
 
         // Current player drew 2
         assertEquals(2, current.getHand().size());
@@ -385,16 +385,16 @@ public class CardEffectHandlerTest {
     @Test
     public void evergreenTestSupplyEmptyWithProtectedOpponents() throws PlayerViolationException {
         // Exhaust all Bugs
-        while (supply.isAvailable(Card.Type.BUG)) supply.take(Card.Type.BUG);
+        while (supply.isAvailable(Card.Type.BUG)) supply.take(Card.Type.BUG, null, null, "");
     
         // Current player setup: add 2 cards to discard so they can draw
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
     
         // Protected opponent setup: has Monitoring in hand
         PlayerState protectedOpp = new PlayerState(new Random(43));
-        protectedOpp.addToDiscard(supply.take(Card.Type.MONITORING));
+        protectedOpp.addToDiscard(supply.take(Card.Type.MONITORING, null, null, ""));
         protectedOpp.drawCards(1);
     
         List<PlayerState> states = List.of(current, protectedOpp);
@@ -402,7 +402,7 @@ public class CardEffectHandlerTest {
     
         // Apply Evergreen Test effect
         Card evergreenTest = new Card(Card.Type.EVERGREEN_TEST, 9102);
-        handler.applyEffect(evergreenTest, players, turnState, states, 0);
+        handler.applyEffect(evergreenTest, players, turnState, states, 0, supply);
     
         // Current player should have drawn 2 cards
         assertEquals(2, current.getHand().size());
@@ -418,14 +418,14 @@ public class CardEffectHandlerTest {
         states.add(current);
 
         PlayerState protectedOpp = new PlayerState(new Random(43));
-        protectedOpp.addToDiscard(supply.take(Card.Type.MONITORING));
+        protectedOpp.addToDiscard(supply.take(Card.Type.MONITORING, null, null, ""));
         protectedOpp.drawCards(1);
 
         states.add(protectedOpp);
         List<Player> players = List.of(FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER);
 
         Card hack = new Card(Card.Type.HACK, 9200);
-        handler.applyEffect(hack, players, turnState, states, 0);
+        handler.applyEffect(hack, players, turnState, states, 0, supply);
 
         // Current player gains 2 money
         assertEquals(2, turnState.getSpendableMoney());
@@ -441,8 +441,8 @@ public class CardEffectHandlerTest {
     
         // Add cards to opponents' discard piles
         for (int i = 0; i < 4; i++) {
-            opp1.addToDiscard(supply.take(Card.Type.BITCOIN));
-            opp2.addToDiscard(supply.take(Card.Type.BITCOIN));
+            opp1.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+            opp2.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         }
     
         // Draw the cards so they are in hand
@@ -453,7 +453,7 @@ public class CardEffectHandlerTest {
         List<Player> players = List.of(FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER);
     
         Card hack = new Card(Card.Type.HACK, 9201);
-        handler.applyEffect(hack, players, turnState, states, 0);
+        handler.applyEffect(hack, players, turnState, states, 0, supply);
     
         // Both opponents discard down to 3 cards in hand
         assertEquals(3, opp1.getHand().size());
@@ -464,16 +464,16 @@ public class CardEffectHandlerTest {
     public void hackEffectOpponentWithThreeCardsDoesNotDiscard() throws PlayerViolationException {
         PlayerState current = new PlayerState(new Random(42));
         PlayerState opp = new PlayerState(new Random(43));
-        opp.addToDiscard(supply.take(Card.Type.BITCOIN));
-        opp.addToDiscard(supply.take(Card.Type.BITCOIN));
-        opp.addToDiscard(supply.take(Card.Type.BITCOIN));
+        opp.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        opp.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        opp.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         opp.drawCards(3);
 
         List<PlayerState> states = List.of(current, opp);
         List<Player> players = List.of(FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER);
 
         Card hack = new Card(Card.Type.HACK, 9202);
-        handler.applyEffect(hack, players, turnState, states, 0);
+        handler.applyEffect(hack, players, turnState, states, 0, supply);
 
         // Hand stays at 3
         assertEquals(3, opp.getHand().size());
@@ -485,7 +485,7 @@ public class CardEffectHandlerTest {
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
         Card refactor = new Card(Card.Type.REFACTOR, 9300);
-        handler.applyEffect(refactor, players, turnState, states, 0);
+        handler.applyEffect(refactor, players, turnState, states, 0, supply);
 
         // Hand still empty
         assertEquals(0, current.getHand().size());
@@ -495,17 +495,17 @@ public class CardEffectHandlerTest {
     @Test
     public void refactorEffectNoAvailableGainCards() throws PlayerViolationException {
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
         // Empty all supply cards > 0 cost
         for (Card.Type t : Card.Type.values()) {
-            while (supply.isAvailable(t)) supply.take(t);
+            while (supply.isAvailable(t)) supply.take(t, null, null, "");
         }
 
         Card refactor = new Card(Card.Type.REFACTOR, 9301);
-        handler.applyEffect(refactor, players, turnState, states, 0);
+        handler.applyEffect(refactor, players, turnState, states, 0, supply);
 
         // Card was trashed
         assertEquals(0, current.getHand().size());
@@ -517,23 +517,23 @@ public class CardEffectHandlerTest {
     public void ransomwareEffectOpponentWithMonitoringAvoids() throws PlayerViolationException {
         // Current player needs 3 cards to draw
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
     
         // Draw them so they are in deck/hand ready for drawing effect
         current.drawCards(0); // no need to draw yet; effect draws from discard/deck automatically
     
         // Protected opponent with MONITORING
         PlayerState protectedOpp = new PlayerState(new Random(43));
-        protectedOpp.addToDiscard(supply.take(Card.Type.MONITORING));
+        protectedOpp.addToDiscard(supply.take(Card.Type.MONITORING, null, null, ""));
         protectedOpp.drawCards(1);
     
         List<PlayerState> states = List.of(current, protectedOpp);
         List<Player> players = List.of(FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER);
     
         Card ransomware = new Card(Card.Type.RANSOMWARE, 9400);
-        handler.applyEffect(ransomware, players, turnState, states, 0);
+        handler.applyEffect(ransomware, players, turnState, states, 0, supply);
     
         // Current player drew 3 cards
         assertEquals(3, current.getHand().size());
@@ -549,7 +549,7 @@ public class CardEffectHandlerTest {
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
         Card unitTest = new Card(Card.Type.UNIT_TEST, 9500);
-        handler.applyEffect(unitTest, players, turnState, states, 0);
+        handler.applyEffect(unitTest, players, turnState, states, 0, supply);
 
         // FIRST_OPTION_PLAYER always chooses the first option: +2 actions
         assertEquals(3, turnState.getAvailableActions()); // starts at 1
@@ -576,7 +576,7 @@ public class CardEffectHandlerTest {
         List<Player> players = List.of(moneyPlayer);
 
         Card unitTest = new Card(Card.Type.UNIT_TEST, 9501);
-        handler.applyEffect(unitTest, players, turnState, states, 0);
+        handler.applyEffect(unitTest, players, turnState, states, 0, supply);
 
         assertEquals(2, turnState.getSpendableMoney());
     }
@@ -599,14 +599,14 @@ public class CardEffectHandlerTest {
         };
 
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
 
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(drawPlayer);
 
         Card unitTest = new Card(Card.Type.UNIT_TEST, 9502);
-        handler.applyEffect(unitTest, players, turnState, states, 0);
+        handler.applyEffect(unitTest, players, turnState, states, 0, supply);
 
         // Hand increases by 2 cards
         assertEquals(2, current.getHand().size());
@@ -615,14 +615,14 @@ public class CardEffectHandlerTest {
     @Test
     public void parallelizationEffectPlaysActionTwice() throws PlayerViolationException {   
         // Give the player a CODE_REVIEW in hand
-        Card codeReview = supply.take(Card.Type.CODE_REVIEW);
+        Card codeReview = supply.take(Card.Type.CODE_REVIEW, null, null, "");
         PlayerState current = playerWithHand(codeReview);
 
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
         Card parallel = new Card(Card.Type.PARALLELIZATION, 9600);
-        handler.applyEffect(parallel, players, turnState, states, 0);
+        handler.applyEffect(parallel, players, turnState, states, 0, supply);
 
         // The CODE_REVIEW effect is applied twice: +2 actions each => +4 total actions
         assertEquals(5, turnState.getAvailableActions()); // starts at 1, +4
@@ -632,14 +632,14 @@ public class CardEffectHandlerTest {
     @Test
     public void evergreenTestMixedProtectionOneBugLeft() throws PlayerViolationException {
         // Exhaust all Bugs except 1
-        while (supply.getCount(Card.Type.BUG) > 1) supply.take(Card.Type.BUG);
+        while (supply.getCount(Card.Type.BUG) > 1) supply.take(Card.Type.BUG, null, null, "");
 
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
 
         PlayerState opp1 = new PlayerState(new Random(43)); // protected
-        opp1.addToDiscard(supply.take(Card.Type.MONITORING));
+        opp1.addToDiscard(supply.take(Card.Type.MONITORING, null, null, ""));
         opp1.drawCards(1);
 
         PlayerState opp2 = new PlayerState(new Random(44)); // unprotected
@@ -648,7 +648,7 @@ public class CardEffectHandlerTest {
         List<Player> players = List.of(FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER);
 
         Card evergreen = new Card(Card.Type.EVERGREEN_TEST, 9700);
-        handler.applyEffect(evergreen, players, turnState, states, 0);
+        handler.applyEffect(evergreen, players, turnState, states, 0, supply);
 
         // Current player drew 2
         assertEquals(2, current.getHand().size());
@@ -666,7 +666,7 @@ public class CardEffectHandlerTest {
     public void refactorGainCardAtMaxCost() throws PlayerViolationException {
         // Set up player with a card to trash (BITCOIN, cost 0)
         PlayerState ps = new PlayerState(new Random(42));
-        Card trashCard = supply.take(Card.Type.BITCOIN);
+        Card trashCard = supply.take(Card.Type.BITCOIN, null, null, "");
         ps.addToDiscard(trashCard);
         ps.drawCards(1); // hand now has 1 card
     
@@ -682,7 +682,7 @@ public class CardEffectHandlerTest {
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
     
         Card refactor = new Card(Card.Type.REFACTOR, 9701);
-        handler.applyEffect(refactor, players, turnState, states, 0);
+        handler.applyEffect(refactor, players, turnState, states, 0, supply);
     
         // Hand should shrink by 1 (trashed)
         assertEquals(0, ps.getHand().size());
@@ -703,20 +703,20 @@ public class CardEffectHandlerTest {
         PlayerState opp3 = new PlayerState(new Random(45));
 
         // Add cards to opponent hands
-        for (int i = 0; i < 4; i++) opp1.addToDiscard(supply.take(Card.Type.BITCOIN));
+        for (int i = 0; i < 4; i++) opp1.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         opp1.drawCards(4);
 
-        for (int i = 0; i < 2; i++) opp2.addToDiscard(supply.take(Card.Type.BITCOIN));
+        for (int i = 0; i < 2; i++) opp2.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         opp2.drawCards(2);
 
-        for (int i = 0; i < 3; i++) opp3.addToDiscard(supply.take(Card.Type.BITCOIN));
+        for (int i = 0; i < 3; i++) opp3.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         opp3.drawCards(3);
 
         List<PlayerState> states = List.of(current, opp1, opp2, opp3);
         List<Player> players = List.of(FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER);
 
         Card hack = new Card(Card.Type.HACK, 9702);
-        handler.applyEffect(hack, players, turnState, states, 0);
+        handler.applyEffect(hack, players, turnState, states, 0, supply);
 
         // Opp1: 4 -> discard down to 3
         assertEquals(3, opp1.getHand().size());
@@ -729,18 +729,18 @@ public class CardEffectHandlerTest {
     @Test
     public void parallelizationMultiEffectDoublesEffects() throws PlayerViolationException {   
         // Use CODE_REVIEW: +2 actions, +1 draw
-        Card codeReview = supply.take(Card.Type.CODE_REVIEW);
+        Card codeReview = supply.take(Card.Type.CODE_REVIEW, null, null, "");
     
         // Player has CODE_REVIEW in hand, plus 2 BITCOINs in discard to draw
         PlayerState current = playerWithHand(codeReview);
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
     
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
     
         Card parallel = new Card(Card.Type.PARALLELIZATION, 9704);
-        handler.applyEffect(parallel, players, turnState, states, 0);
+        handler.applyEffect(parallel, players, turnState, states, 0, supply);
     
         // CODE_REVIEW effect applied twice: +2 actions each => +4 total
         assertEquals(5, turnState.getAvailableActions()); // starts at 1
@@ -754,12 +754,12 @@ public class CardEffectHandlerTest {
     @Test
     public void ipoEffectDrawsTwoAddsActionAndMoney() throws PlayerViolationException {
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
-        handler.applyEffect(new Card(Card.Type.IPO, 9800), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.IPO, 9800), players, turnState, states, 0, supply);
 
         assertEquals(2, current.getHand().size());
         assertEquals(2, turnState.getAvailableActions());
@@ -771,12 +771,12 @@ public class CardEffectHandlerTest {
     @Test
     public void monitoringEffectDrawsTwoCards() throws PlayerViolationException {
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
-        handler.applyEffect(new Card(Card.Type.MONITORING, 9801), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.MONITORING, 9801), players, turnState, states, 0, supply);
 
         assertEquals(2, current.getHand().size());
     }
@@ -786,11 +786,11 @@ public class CardEffectHandlerTest {
     @Test
     public void sprintPlanningEffectDrawsOneAddsActionAndBuy() throws PlayerViolationException {
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
-        handler.applyEffect(new Card(Card.Type.SPRINT_PLANNING, 9802), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.SPRINT_PLANNING, 9802), players, turnState, states, 0, supply);
 
         assertEquals(1, current.getHand().size());
         assertEquals(2, turnState.getAvailableActions());
@@ -805,7 +805,7 @@ public class CardEffectHandlerTest {
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
-        handler.applyEffect(new Card(Card.Type.DEPLOYMENT_PIPELINE, 9803), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.DEPLOYMENT_PIPELINE, 9803), players, turnState, states, 0, supply);
 
         assertEquals(2, turnState.getAvailableBuys());
         assertEquals(1, turnState.getSpendableMoney());
@@ -818,14 +818,14 @@ public class CardEffectHandlerTest {
     public void dailyScrumEffectDrawsFourBuysOneAndOpponentsDrawOne() throws PlayerViolationException {
         PlayerState current = new PlayerState(new Random(42));
         for (int i = 0; i < 4; i++) {
-            current.addToDiscard(supply.take(Card.Type.BITCOIN));
+            current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         }
         PlayerState opp = new PlayerState(new Random(43));
-        opp.addToDiscard(supply.take(Card.Type.ETHEREUM));
+        opp.addToDiscard(supply.take(Card.Type.ETHEREUM, null, null, ""));
         List<PlayerState> states = List.of(current, opp);
         List<Player> players = List.of(FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER);
 
-        handler.applyEffect(new Card(Card.Type.DAILY_SCRUM, 9804), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.DAILY_SCRUM, 9804), players, turnState, states, 0, supply);
 
         assertEquals(4, current.getHand().size());
         assertEquals(2, turnState.getAvailableBuys());
@@ -840,7 +840,7 @@ public class CardEffectHandlerTest {
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
-        handler.applyEffect(new Card(Card.Type.BACKLOG, 9810), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.BACKLOG, 9810), players, turnState, states, 0, supply);
 
         assertEquals(2, turnState.getAvailableActions());
         assertEquals(0, current.getHand().size());
@@ -848,12 +848,12 @@ public class CardEffectHandlerTest {
 
     @Test
     public void backlogEffectSkipsDiscardWhenEndPhaseChosen() throws PlayerViolationException {
-        PlayerState current = playerWithHand(supply.take(Card.Type.BITCOIN));
+        PlayerState current = playerWithHand(supply.take(Card.Type.BITCOIN, null, null, ""));
         int handBefore = current.getHand().size();
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(END_PHASE_PLAYER);
 
-        handler.applyEffect(new Card(Card.Type.BACKLOG, 9811), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.BACKLOG, 9811), players, turnState, states, 0, supply);
 
         assertEquals(2, turnState.getAvailableActions());
         assertEquals(handBefore, current.getHand().size());
@@ -862,13 +862,13 @@ public class CardEffectHandlerTest {
     @Test
     public void backlogEffectDiscardsAllThenRedrawsSameCount() throws PlayerViolationException {
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         current.drawCards(2);
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
-        handler.applyEffect(new Card(Card.Type.BACKLOG, 9812), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.BACKLOG, 9812), players, turnState, states, 0, supply);
 
         assertEquals(2, turnState.getAvailableActions());
         assertEquals(2, current.getHand().size());
@@ -879,11 +879,11 @@ public class CardEffectHandlerTest {
     @Test
     public void techDebtEffectWithNoEmptyPilesDrawsAddsActionAndMoney() throws PlayerViolationException {
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
-        handler.applyEffect(new Card(Card.Type.TECH_DEBT, 9820), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.TECH_DEBT, 9820), players, turnState, states, 0, supply);
 
         assertEquals(1, current.getHand().size());
         assertEquals(2, turnState.getAvailableActions());
@@ -893,18 +893,18 @@ public class CardEffectHandlerTest {
     @Test
     public void techDebtEffectForcesDiscardWhenPileEmpty() throws PlayerViolationException {
         while (supply.isAvailable(Card.Type.REFACTOR)) {
-            supply.take(Card.Type.REFACTOR);
+            supply.take(Card.Type.REFACTOR, null, null, "");
         }
         PlayerState current = new PlayerState(new Random(42));
         for (int i = 0; i < 3; i++) {
-            current.addToDiscard(supply.take(Card.Type.BITCOIN));
+            current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         }
         current.drawCards(2);
         // One card remains in deck so TECH_DEBT's draw 1 succeeds before forced discard
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
-        handler.applyEffect(new Card(Card.Type.TECH_DEBT, 9821), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.TECH_DEBT, 9821), players, turnState, states, 0, supply);
 
         assertEquals(2, current.getHand().size());
         assertEquals(2, turnState.getAvailableActions());
@@ -919,19 +919,19 @@ public class CardEffectHandlerTest {
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
-        handler.applyEffect(new Card(Card.Type.MERGE_CONFLICT, 9830), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.MERGE_CONFLICT, 9830), players, turnState, states, 0, supply);
 
         assertEquals(0, current.getHand().size());
     }
 
     @Test
     public void mergeConflictEffectTrashesCostZeroAndDrawsNone() throws PlayerViolationException {
-        Card bitcoin = supply.take(Card.Type.BITCOIN);
+        Card bitcoin = supply.take(Card.Type.BITCOIN, null, null, "");
         PlayerState current = playerWithHand(bitcoin);
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
-        handler.applyEffect(new Card(Card.Type.MERGE_CONFLICT, 9831), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.MERGE_CONFLICT, 9831), players, turnState, states, 0, supply);
 
         assertEquals(0, current.getHand().size());
         assertEquals(0, current.getAllCards().size());
@@ -943,15 +943,15 @@ public class CardEffectHandlerTest {
                 .filter(t -> t.cost() == 2 && supply.isAvailable(t))
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("No cost-2 card in supply"));
-        Card toTrash = supply.take(cost2);
+        Card toTrash = supply.take(cost2, null, null, "");
         PlayerState current = playerWithHand(toTrash);
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
 
         List<PlayerState> states = List.of(current);
         List<Player> players = List.of(FIRST_OPTION_PLAYER);
 
-        handler.applyEffect(new Card(Card.Type.MERGE_CONFLICT, 9832), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.MERGE_CONFLICT, 9832), players, turnState, states, 0, supply);
 
         assertEquals(2, current.getHand().size());
         assertTrue(current.getHand().stream().allMatch(c -> c.type() == Card.Type.BITCOIN));
@@ -963,18 +963,18 @@ public class CardEffectHandlerTest {
     public void ransomwareEffectUnprotectedOpponentDiscardsTwo() throws PlayerViolationException {
         PlayerState current = new PlayerState(new Random(42));
         for (int i = 0; i < 3; i++) {
-            current.addToDiscard(supply.take(Card.Type.BITCOIN));
+            current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         }
         current.drawCards(3);
         PlayerState opp = new PlayerState(new Random(43));
         for (int i = 0; i < 4; i++) {
-            opp.addToDiscard(supply.take(Card.Type.BITCOIN));
+            opp.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         }
         opp.drawCards(4);
         List<PlayerState> states = List.of(current, opp);
         List<Player> players = List.of(FIRST_OPTION_PLAYER, FIRST_OPTION_PLAYER);
 
-        handler.applyEffect(new Card(Card.Type.RANSOMWARE, 9840), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.RANSOMWARE, 9840), players, turnState, states, 0, supply);
 
         assertEquals(3, current.getHand().size());
         assertEquals(2, opp.getHand().size());
@@ -984,7 +984,7 @@ public class CardEffectHandlerTest {
     public void ransomwareEffectUnprotectedOpponentGainsBug() throws PlayerViolationException {
         PlayerState current = new PlayerState(new Random(42));
         for (int i = 0; i < 3; i++) {
-            current.addToDiscard(supply.take(Card.Type.BITCOIN));
+            current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         }
         current.drawCards(3);
         PlayerState opp = new PlayerState(new Random(43));
@@ -992,7 +992,7 @@ public class CardEffectHandlerTest {
         List<PlayerState> states = List.of(current, opp);
         List<Player> players = List.of(FIRST_OPTION_PLAYER, RANSOMWARE_GAIN_BUG_VICTIM);
 
-        handler.applyEffect(new Card(Card.Type.RANSOMWARE, 9841), players, turnState, states, 0);
+        handler.applyEffect(new Card(Card.Type.RANSOMWARE, 9841), players, turnState, states, 0, supply);
 
         assertEquals(3, current.getHand().size());
         assertTrue(opp.getAllCards().stream().anyMatch(c -> c.type() == Card.Type.BUG));

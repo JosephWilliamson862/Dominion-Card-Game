@@ -2,10 +2,12 @@ package edu.brandeis.cosi103a.groupk.engine.effects;
 
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi103a.groupk.engine.PlayerState;
 import edu.brandeis.cosi103a.groupk.engine.Supply;
 import edu.brandeis.cosi103a.groupk.engine.TurnState;
+import edu.brandeis.cosi.atg.state.GameState;
 
 import java.util.List;
 
@@ -19,7 +21,8 @@ final class EvergreenTestEffectV2 implements ActionCardEffect {
 
     @Override
     public void apply(List<Player> players, TurnState turnState,
-                      List<PlayerState> playerStates, int currentIdx)
+                      List<PlayerState> playerStates, int currentIdx,
+                      GameObserver observer, GameState state)
             throws PlayerViolationException {
         playerStates.get(currentIdx).drawCards(2);
 
@@ -30,9 +33,9 @@ final class EvergreenTestEffectV2 implements ActionCardEffect {
             if (!supply.isAvailable(Card.Type.BUG)) {
                 break;
             }
-            Card bug = supply.take(Card.Type.BUG);
+            Card bug = supply.take(Card.Type.BUG, observer, state, players.get(targetIdx).getName());
             if (bug != null) {
-                playerStates.get(targetIdx).addToDiscard(bug);
+                EffectUtils.gainCardToDiscard(playerStates.get(targetIdx), bug);
             }
         }
     }

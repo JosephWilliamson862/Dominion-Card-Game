@@ -4,8 +4,10 @@
 package edu.brandeis.cosi103a.groupk.engine;
 
 import com.google.common.collect.ImmutableMap;
+
 import edu.brandeis.cosi.atg.cards.Card;
-import edu.brandeis.cosi.atg.state.CardStacks;
+import edu.brandeis.cosi.atg.event.*;
+import edu.brandeis.cosi.atg.state.*;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -87,9 +89,12 @@ public final class Supply {
      * @param type the card type to take
      * @return the newly created card, or {@code null} if the supply is empty for that type
      */
-    public Card take(Card.Type type) {
+    public Card take(Card.Type type, GameObserver observer, GameState state, String PlayerName) {
         int count = supply.getOrDefault(type, 0);
         if (count <= 0) return null;
+        if (observer != null) {
+            observer.notifyEvent(state, new GainCardEvent(type, PlayerName));
+        }
         supply.put(type, count - 1);
         return new Card(type, nextCardId++);
     }
@@ -137,6 +142,20 @@ public final class Supply {
             int avail = supply.getOrDefault(t, 0);
             if (avail > 0 && t.cost() <= maxCost) {
                 counts.put(t, avail);
+            }
+        }
+        return new CardStacks(ImmutableMap.copyOf(counts));
+    }
+
+    /**
+     * Builds a {@link CardStacks} snapshot of the full current supply.
+     * Used for building supply state in GameStartEvent and GameEndEvent.
+     */
+    public CardStacks buildAllCardStacks() {
+        Map<Card.Type, Integer> counts = new EnumMap<>(Card.Type.class);
+        for (Card.Type t : Card.Type.values()) {
+            if (supply.containsKey(t)) {
+                counts.put(t, supply.getOrDefault(t, 0));
             }
         }
         return new CardStacks(ImmutableMap.copyOf(counts));

@@ -29,6 +29,17 @@ public final class NetworkPlayerClient implements Player {
         this.remoteObserver = newRemoteObserver();
     }
 
+    /**
+     * Constructor with observer if needed
+     */
+    public NetworkPlayerClient(String baseUrl, String playerUuid, String displayName, GameObserver observer) {
+        this.connection = new HttpPlayerServerConnection(
+                Objects.requireNonNull(baseUrl, "baseUrl"),
+                Objects.requireNonNull(playerUuid, "playerUuid"));
+        this.displayName = Objects.requireNonNull(displayName, "displayName");
+        this.remoteObserver = Objects.requireNonNull(observer, "observer");
+    }
+
     NetworkPlayerClient(PlayerServerConnection connection, String displayName) {
         this.connection = Objects.requireNonNull(connection, "connection");
         this.displayName = Objects.requireNonNull(displayName, "displayName");
@@ -50,6 +61,16 @@ public final class NetworkPlayerClient implements Player {
                 }
             }
         };
+    }
+
+    /**
+     * Constructor with observer if needed
+     */
+
+    NetworkPlayerClient(PlayerServerConnection connection, String displayName, GameObserver observer) {
+        this.connection = Objects.requireNonNull(connection, "connection");
+        this.displayName = Objects.requireNonNull(displayName, "displayName");
+        this.remoteObserver = Objects.requireNonNull(observer, "observer");
     }
 
     @Override

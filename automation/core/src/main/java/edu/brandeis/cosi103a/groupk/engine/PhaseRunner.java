@@ -14,6 +14,9 @@ import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.CardStacks;
 import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi103a.groupk.engine.effects.CardEffectHandler;
+import edu.brandeis.cosi.atg.event.GameObserver;
+import edu.brandeis.cosi.atg.event.PlayCardEvent;
+import edu.brandeis.cosi.atg.event.Event;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,19 +34,34 @@ final class PhaseRunner {
     private final CardEffectHandler cardEffectHandler;
     private final GameStateBuilder stateBuilder;
     private Consumer<String> eventLogger = event -> {}; // Default silent logger
+    private GameObserver observer;
 
     PhaseRunner(Supply supply, DecisionHandler decisionHandler,
-                CardEffectHandler cardEffectHandler, GameStateBuilder stateBuilder) {
+                CardEffectHandler cardEffectHandler, GameStateBuilder stateBuilder, GameObserver observer) {
         this.supply = supply;
         this.decisionHandler = decisionHandler;
         this.cardEffectHandler = cardEffectHandler;
         this.stateBuilder = stateBuilder;
+        setObserver(observer);
     }
     /**
      * Sets the event logger for broadcasting game events to the harness.
      */
     void setEventLogger(Consumer<String> eventLogger) {
         this.eventLogger = eventLogger;
+    }
+
+    /**
+     * Sets the observer to receive game events.
+     */
+    void setObserver(GameObserver observer) {
+        this.observer = observer;
+    }
+
+    void notifyObserver(GameState state, Event event) {
+        if (observer != null) {
+            observer.notifyEvent(state, event);
+        }
     }
     /**
      * Runs the ACTION phase: the player may play action cards from hand
@@ -54,7 +72,7 @@ final class PhaseRunner {
             throws PlayerViolationException {
         
         eventLogger.accept(player.getName() + " enters ACTION phase.");
-
+        
         while (turnState.getAvailableActions() > 0) {
             ArrayList<Card> hand = playerStates.get(currentIdx).getHand();
             List<Card> actionCards = new ArrayList<>();
@@ -80,11 +98,12 @@ final class PhaseRunner {
             }
             if (decision instanceof PlayCardDecision) {
                 PlayCardDecision play = (PlayCardDecision) decision;
+                notifyObserver(state, new PlayCardEvent(play.card(), player.getName()));
                 eventLogger.accept(player.getName() + " played action card: " + play.card().type().name() + ".");
                 hand.remove(play.card());
                 turnState.getInPlay().add(play.card());
                 turnState.decrementAvailableActions();
-                cardEffectHandler.applyEffect(play.card(), players, turnState, playerStates, currentIdx);
+                cardEffectHandler.applyEffect(play.card(), players, turnState, playerStates, currentIdx, supply);
             }
         }
     }
@@ -156,7 +175,7 @@ final class PhaseRunner {
                 if (!supply.isAvailable(t) || effectiveCost > turnState.getSpendableMoney()) {
                     throw new PlayerViolationException("Invalid buy");
                 }
-                Card bought = supply.take(t);
+                Card bought = supply.take(t, observer, state, player.getName());
                 if (bought != null) {
                     eventLogger.accept(player.getName() + " bought card: " + t.name()
                             + " for $" + effectiveCost + ".");

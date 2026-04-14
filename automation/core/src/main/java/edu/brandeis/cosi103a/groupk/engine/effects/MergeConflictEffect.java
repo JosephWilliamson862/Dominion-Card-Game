@@ -12,6 +12,7 @@ import edu.brandeis.cosi103a.groupk.engine.GameStateBuilder;
 import edu.brandeis.cosi103a.groupk.engine.PlayerState;
 import edu.brandeis.cosi103a.groupk.engine.Supply;
 import edu.brandeis.cosi103a.groupk.engine.TurnState;
+import edu.brandeis.cosi.atg.event.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +31,8 @@ final class MergeConflictEffect implements ActionCardEffect {
 
     @Override
     public void apply(List<Player> players, TurnState turnState,
-                      List<PlayerState> playerStates, int currentIdx)
+                      List<PlayerState> playerStates, int currentIdx,
+                      edu.brandeis.cosi.atg.event.GameObserver observer, GameState observerState)
             throws PlayerViolationException {
         Player player = players.get(currentIdx);
         PlayerState currentState = playerStates.get(currentIdx);
@@ -49,8 +51,11 @@ final class MergeConflictEffect implements ActionCardEffect {
         if (!(decision instanceof TrashCardDecision trashCardDecision)) {
             throw new PlayerViolationException("Merge Conflict requires TrashCardDecision");
         }
-
-        hand.remove(trashCardDecision.card());
-        currentState.drawCards(trashCardDecision.card().type().cost());
+        Card trashed = trashCardDecision.card();
+        hand.remove(trashed);
+        if (observer != null) {
+            observer.notifyEvent(state, new TrashCardEvent(trashed.type(), player.getName()));
+        }
+        currentState.drawCards(trashed.type().cost());
     }
 }

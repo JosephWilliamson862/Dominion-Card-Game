@@ -3,7 +3,9 @@
  */
 package edu.brandeis.cosi103a.groupk.engine.effects;
 
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
+import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi103a.groupk.engine.PlayerState;
 import edu.brandeis.cosi103a.groupk.engine.TurnState;
 
@@ -17,7 +19,8 @@ final class DailyScrumEffect implements ActionCardEffect {
 
     @Override
     public void apply(List<Player> players, TurnState turnState,
-                      List<PlayerState> playerStates, int currentIdx) {
+                      List<PlayerState> playerStates, int currentIdx,
+                      GameObserver observer, GameState state) {
         PlayerState current = playerStates.get(currentIdx);
         current.drawCards(4);
         turnState.addAvailableBuys(1);

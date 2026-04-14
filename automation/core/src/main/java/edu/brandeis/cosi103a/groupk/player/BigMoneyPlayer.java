@@ -10,8 +10,7 @@ import com.google.common.collect.ImmutableList;
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.decisions.BuyDecision;
 import edu.brandeis.cosi.atg.decisions.Decision;
-import edu.brandeis.cosi.atg.event.Event;
-import edu.brandeis.cosi.atg.event.GameObserver;
+import edu.brandeis.cosi.atg.event.*;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 
@@ -40,6 +39,7 @@ public final class BigMoneyPlayer implements Player {
 
     private final String name;
     private final BigMoneyStrategy strategy;
+    private GameObserver observer;
 
     // Tracks how many frameworks this player has bought
     private int frameworkCount = 0;
@@ -52,6 +52,14 @@ public final class BigMoneyPlayer implements Player {
      */
     public BigMoneyPlayer(String name) {
         this(name, BigMoneyStrategy.BASIC);
+        
+    }
+    /**
+     * Creates a BigMoneyPlayer with an observer and using BASIC strategy.
+     */
+    public BigMoneyPlayer(String name, GameObserver observer) {
+        this(name, BigMoneyStrategy.BASIC);
+        this.observer = observer;
     }
 
     /**
@@ -63,12 +71,29 @@ public final class BigMoneyPlayer implements Player {
     }
 
     /**
+     * Creates a BigMoneyPlayer with an observer and a specific strategy.
+     */
+    public BigMoneyPlayer(String name, BigMoneyStrategy strategy, GameObserver observer) {
+        this.name = name;
+        this.strategy = strategy;
+        this.observer = observer;
+    }
+
+    /**
      * Creates a BigMoneyPlayer with a randomly selected strategy.
      */
     public static BigMoneyPlayer randomStrategy(String name) {
         BigMoneyStrategy[] values = BigMoneyStrategy.values();
         BigMoneyStrategy chosen = values[new Random().nextInt(values.length)];
         return new BigMoneyPlayer(name, chosen);
+    }
+    /**
+     * Creates a BigMoneyPlayer with a randomly selected strategy and an observer.
+     */
+    public static BigMoneyPlayer randomStrategy(String name, GameObserver observer) {
+        BigMoneyStrategy[] values = BigMoneyStrategy.values();
+        BigMoneyStrategy chosen = values[new Random().nextInt(values.length)];
+        return new BigMoneyPlayer(name, chosen, observer);
     }
 
     @Override
@@ -98,7 +123,7 @@ public final class BigMoneyPlayer implements Player {
 
     @Override
     public Optional<GameObserver> getObserver() {
-        return Optional.empty();
+        return Optional.ofNullable(this.observer);
     }
 
     /**

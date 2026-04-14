@@ -1,7 +1,9 @@
 package edu.brandeis.cosi103a.groupk.engine.effects;
 
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
+import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi103a.groupk.engine.DecisionHandler;
 import edu.brandeis.cosi103a.groupk.engine.GameStateBuilder;
 import edu.brandeis.cosi103a.groupk.engine.PlayerState;
@@ -24,7 +26,8 @@ final class HackEffect implements ActionCardEffect {
 
     @Override
     public void apply(List<Player> players, TurnState turnState,
-                      List<PlayerState> playerStates, int currentIdx)
+                      List<PlayerState> playerStates, int currentIdx,
+                      GameObserver observer, GameState state)
             throws PlayerViolationException {
         turnState.addSpendableMoney(2);
 
@@ -34,7 +37,7 @@ final class HackEffect implements ActionCardEffect {
         for (int targetIdx : targets) {
             EffectUtils.discardDownTo(
                     players.get(targetIdx), playerStates.get(targetIdx), turnState,
-                    supply, decisionHandler, stateBuilder, 3
+                    supply, decisionHandler, stateBuilder, observer, state, 3
             );
         }
     }

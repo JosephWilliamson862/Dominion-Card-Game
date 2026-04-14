@@ -41,7 +41,7 @@ public class PhaseRunnerTest {
         decisionHandler = new DecisionHandler();
         stateBuilder = new GameStateBuilder();
         cardEffectHandler = new CardEffectHandler(supply, decisionHandler, stateBuilder);
-        phaseRunner = new PhaseRunner(supply, decisionHandler, cardEffectHandler, stateBuilder);
+        phaseRunner = new PhaseRunner(supply, decisionHandler, cardEffectHandler, stateBuilder, null);
         turnState = new TurnState();
         turnState.reset();
     }
@@ -88,7 +88,7 @@ public class PhaseRunnerTest {
 
     @Test
     public void runActionPhasePlaysActionCardAndMovesItToInPlay() throws PlayerViolationException {
-        Card codeReview = supply.take(Card.Type.CODE_REVIEW);
+        Card codeReview = supply.take(Card.Type.CODE_REVIEW, null, null, "");
         assertNotNull(codeReview);
         PlayerState current = playerWithHand(codeReview);
         List<PlayerState> states = new ArrayList<>();
@@ -131,7 +131,7 @@ public class PhaseRunnerTest {
 
     @Test
     public void runMoneyPhasePlaysMoneyCardAndAddsSpendableMoney() throws PlayerViolationException {
-        Card bitcoin = supply.take(Card.Type.BITCOIN);
+        Card bitcoin = supply.take(Card.Type.BITCOIN, null, null, "");
         assertNotNull(bitcoin);
         PlayerState current = playerWithHand(bitcoin);
 
@@ -167,7 +167,7 @@ public class PhaseRunnerTest {
 
     @Test
     public void runMoneyPhaseStillPromptsForEndPhaseAfterLastMoneyCard() throws PlayerViolationException {
-        Card bitcoin = supply.take(Card.Type.BITCOIN);
+        Card bitcoin = supply.take(Card.Type.BITCOIN, null, null, "");
         assertNotNull(bitcoin);
         PlayerState current = playerWithHand(bitcoin);
         final int[] decisionsMade = {0};
@@ -250,7 +250,7 @@ public class PhaseRunnerTest {
     @Test
     public void runBuyPhaseReturnsTrueWhenFrameworkPileEmpties() throws PlayerViolationException {
         while (supply.getCount(Card.Type.FRAMEWORK) > 1) {
-            supply.take(Card.Type.FRAMEWORK);
+            supply.take(Card.Type.FRAMEWORK, null, null, "");
         }
         assertEquals(1, supply.getCount(Card.Type.FRAMEWORK));
 
@@ -292,16 +292,16 @@ public class PhaseRunnerTest {
     @Test
     public void runCleanupDiscardsHandAndInPlayThenDrawsFive() {
         PlayerState current = new PlayerState(new Random(42));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
-        current.addToDiscard(supply.take(Card.Type.BITCOIN));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        current.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
         current.drawCards(2);
 
-        Card inPlayOne = supply.take(Card.Type.ETHEREUM);
-        Card inPlayTwo = supply.take(Card.Type.DOGECOIN);
+        Card inPlayOne = supply.take(Card.Type.ETHEREUM, null, null, "");
+        Card inPlayTwo = supply.take(Card.Type.DOGECOIN, null, null, "");
         assertNotNull(inPlayOne);
         assertNotNull(inPlayTwo);
         turnState.getInPlay().add(inPlayOne);

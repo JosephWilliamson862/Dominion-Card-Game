@@ -69,9 +69,9 @@ public class ScorerTest {
         supply.init(2);
         PlayerState ps = new PlayerState(new Random(42));
         // Add Bitcoin (money, value=1 but should NOT count), Method (+1), Module (+3)
-        ps.addToDiscard(supply.take(Card.Type.BITCOIN));
-        ps.addToDiscard(supply.take(Card.Type.METHOD));
-        ps.addToDiscard(supply.take(Card.Type.MODULE));
+        ps.addToDiscard(supply.take(Card.Type.BITCOIN, null, null, ""));
+        ps.addToDiscard(supply.take(Card.Type.METHOD, null, null, ""));
+        ps.addToDiscard(supply.take(Card.Type.MODULE, null, null, ""));
 
         List<Player> players = Arrays.asList(new StubPlayer("A"));
         List<PlayerState> states = Arrays.asList(ps);
@@ -85,8 +85,8 @@ public class ScorerTest {
     public void bugCardsSubtractPoints() {
         supply.init(2);
         PlayerState ps = new PlayerState(new Random(42));
-        ps.addToDiscard(supply.take(Card.Type.METHOD));  // +1
-        ps.addToDiscard(supply.take(Card.Type.BUG));     // -1
+        ps.addToDiscard(supply.take(Card.Type.METHOD, null, null, ""));  // +1
+        ps.addToDiscard(supply.take(Card.Type.BUG, null, null, ""));     // -1
 
         List<Player> players = Arrays.asList(new StubPlayer("A"));
         List<PlayerState> states = Arrays.asList(ps);
@@ -100,11 +100,11 @@ public class ScorerTest {
         supply.init(2);
         // Player A: Method (+1)
         PlayerState psA = new PlayerState(new Random(1));
-        psA.addToDiscard(supply.take(Card.Type.METHOD));
+        psA.addToDiscard(supply.take(Card.Type.METHOD, null, null, ""));
 
         // Player B: Framework (+6)
         PlayerState psB = new PlayerState(new Random(2));
-        psB.addToDiscard(supply.take(Card.Type.FRAMEWORK));
+        psB.addToDiscard(supply.take(Card.Type.FRAMEWORK, null, null, ""));
 
         List<Player> players = Arrays.asList(new StubPlayer("A"), new StubPlayer("B"));
         List<PlayerState> states = Arrays.asList(psA, psB);
