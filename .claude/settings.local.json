@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -E \"^/|pom.xml|\\\\.java$\")",
+      "Bash(grep -n \"import\\\\|extends\\\\|implements\" /workspaces/group-k/automation/src/main/java/edu/brandeis/cosi103a/groupk/server/*.java)"
+    ]
+  }
+}

@@ -13,7 +13,9 @@
 			"mavenVersion": "latest",
 			"antVersion": "latest",
 			"groovyVersion": "latest"
-		}
+		},
+		"ghcr.io/devcontainers/features/azure-cli:1": {},
+		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
 	}
 
 	// Features to add to the dev container. More info: https://containers.dev/features.
