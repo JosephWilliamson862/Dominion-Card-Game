@@ -5,7 +5,9 @@ import edu.brandeis.cosi103a.groupk.engine.testutils.BuyingDummyPlayer;
 import edu.brandeis.cosi.atg.decisions.Decision;
 import edu.brandeis.cosi.atg.engine.PlayerViolationException;
 import edu.brandeis.cosi.atg.event.Event;
+import edu.brandeis.cosi.atg.event.GameEndEvent;
 import edu.brandeis.cosi.atg.event.GameObserver;
+import edu.brandeis.cosi.atg.event.GameStartEvent;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
 import edu.brandeis.cosi.atg.state.GameState;
@@ -14,6 +16,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.Optional;
 
 import static org.junit.Assert.*;
@@ -272,5 +275,36 @@ public class EngineTest {
             }
         }
         assertTrue(sawTurnBanner);
+    }
+
+    @Test
+    public void eventHistoryObserverCapturesLifecycleEvents() throws PlayerViolationException {
+        List<Player> players = new ArrayList<>();
+        players.add(new EndPhasePlayer("P1"));
+        players.add(new EndPhasePlayer("P2"));
+
+        Engine engine = new Engine(players);
+        engine.play();
+
+        List<EventHistoryObserver.ObservedEvent> observed = engine.getObservedEvents();
+        assertFalse(observed.isEmpty());
+        assertTrue(observed.stream().anyMatch(e -> e.event() instanceof GameStartEvent));
+        assertTrue(observed.stream().anyMatch(e -> e.event() instanceof GameEndEvent));
+    }
+
+    @Test
+    public void externalObserverStillReceivesEventsWhileHistoryIsRecorded() throws PlayerViolationException {
+        List<Player> players = new ArrayList<>();
+        players.add(new EndPhasePlayer("P1"));
+        players.add(new EndPhasePlayer("P2"));
+
+        Engine engine = new Engine(players);
+        AtomicInteger forwardedCount = new AtomicInteger(0);
+        engine.setObserver((state, event) -> forwardedCount.incrementAndGet());
+
+        engine.play();
+
+        assertTrue(forwardedCount.get() > 0);
+        assertEquals(engine.getObservedEvents().size(), forwardedCount.get());
     }
 }

@@ -8,7 +8,7 @@ import edu.brandeis.cosi103a.groupk.player.NetworkPlayerClient;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
 import edu.brandeis.cosi.atg.state.PlayerResult;
-import edu.brandeis.cosi103a.groupk.player.NewAutomatedPlayer;
+import edu.brandeis.cosi103a.groupk.player.AutomatedPlayer;
 
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -109,7 +109,7 @@ public final class GameHarness {
             } else if (type.equals("robot")) {
                 players.add(new BigMoneyPlayer(name));
             } else if(type.equals("probot")) {
-                    players.add(new NewAutomatedPlayer(name));
+                    players.add(new AutomatedPlayer(name));
             } else if (type.equals("network")) {
                 UUID playerUuid = UUID.randomUUID();
                 players.add(new NetworkPlayerClient(baseUrl, playerUuid.toString(), name));

@@ -8,12 +8,14 @@ import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.decisions.BuyDecision;
 import edu.brandeis.cosi.atg.decisions.Decision;
 import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
+import edu.brandeis.cosi.atg.event.Event;
+import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.state.GameState;
 
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for {@link NewAutomatedPlayer}.
+ * Unit tests for {@link AutomatedPlayer}.
  *
  * <p>
  * These tests verify the automated player's decision-making strategy including:
@@ -32,7 +34,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testGetName() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
         assertEquals("Test Bot", player.getName());
     }
 
@@ -41,7 +43,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test(expected = IllegalStateException.class)
     public void testThrowsExceptionWhenNoOptions() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
         ImmutableList<Decision> emptyOptions = ImmutableList.of();
         player.makeDecision(null, emptyOptions);
     }
@@ -51,7 +53,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testBuyFrameworkWhenAvailable() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
 
         BuyDecision ethereum = new BuyDecision(Card.Type.ETHEREUM);
         BuyDecision framework = new BuyDecision(Card.Type.FRAMEWORK);
@@ -70,7 +72,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testPrioritizesEthereumEarly() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
 
         BuyDecision ethereum = new BuyDecision(Card.Type.ETHEREUM);
         BuyDecision codeReview = new BuyDecision(Card.Type.CODE_REVIEW);
@@ -89,7 +91,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testBuysCodeReviewWithoutPreferredOptions() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
 
         // Setup: simulate having bought ETHEREUM twice and some CODE_REVIEW
         BuyDecision ethereum = new BuyDecision(Card.Type.ETHEREUM);
@@ -114,7 +116,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testPrefersEndPhaseWhenNoDesirableCards() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
 
         // First, buy some ETHEREUM and CODE_REVIEW to establish state
         BuyDecision ethereum = new BuyDecision(Card.Type.ETHEREUM);
@@ -137,11 +139,11 @@ public class NewAutomatedPlayerTest {
     }
 
     /**
-     * Tests that the player accumulates DOGECOIN up to a limit in early game.
+     * Tests that the player prioritizes DOGECOIN before ETHEREUM in early game.
      */
     @Test
     public void testAccumulatesDogecoinEarly() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
 
         BuyDecision ethereum = new BuyDecision(Card.Type.ETHEREUM);
         BuyDecision dogecoin = new BuyDecision(Card.Type.DOGECOIN);
@@ -150,17 +152,17 @@ public class NewAutomatedPlayerTest {
 
         ImmutableList<Decision> options = ImmutableList.of(ethereum, dogecoin, codeReview, endPhase);
 
-        // First decision: should prioritize ETHEREUM
+        // First decision: should prioritize DOGECOIN
         Decision first = player.makeDecision(null, options);
-        assertEquals(ethereum, first);
+        assertEquals(dogecoin, first);
 
-        // Second decision: should prioritize ETHEREUM again
+        // Second decision: should prioritize DOGECOIN again
         Decision second = player.makeDecision(null, options);
-        assertEquals(ethereum, second);
+        assertEquals(dogecoin, second);
 
-        // Third decision: ETHEREUM is exhausted, should prioritize DOGECOIN
+        // Third decision: DOGECOIN is exhausted, should prioritize ETHEREUM
         Decision third = player.makeDecision(null, options);
-        assertEquals(dogecoin, third);
+        assertEquals(ethereum, third);
     }
 
     /**
@@ -169,7 +171,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testPrioritizesEvergreenWhenCodeCountIsLow() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
 
         BuyDecision ethereum = new BuyDecision(Card.Type.ETHEREUM);
         BuyDecision codeReview = new BuyDecision(Card.Type.CODE_REVIEW);
@@ -193,7 +195,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testMultipleDecisionsWithCardTracking() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
 
         BuyDecision ethereum = new BuyDecision(Card.Type.ETHEREUM);
         BuyDecision dogecoin = new BuyDecision(Card.Type.DOGECOIN);
@@ -201,15 +203,15 @@ public class NewAutomatedPlayerTest {
 
         ImmutableList<Decision> options = ImmutableList.of(ethereum, dogecoin, endPhase);
 
-        // Make several decisions - should alternate between ETHEREUM and DOGECOIN
+        // Make several decisions - DOGECOIN is taken before ETHEREUM
         Decision d1 = player.makeDecision(null, options);
         Decision d2 = player.makeDecision(null, options);
         Decision d3 = player.makeDecision(null, options);
 
-        // First two should be ETHEREUM, third should be DOGECOIN
-        assertEquals(ethereum, d1);
-        assertEquals(ethereum, d2);
-        assertEquals(dogecoin, d3);
+        // First two should be DOGECOIN, third should be ETHEREUM
+        assertEquals(dogecoin, d1);
+        assertEquals(dogecoin, d2);
+        assertEquals(ethereum, d3);
     }
 }
 
