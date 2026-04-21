@@ -161,24 +161,7 @@ public final class IPOspam implements Player {
     }
 
     private Decision playCardChooser(ImmutableList<Decision> options) {
-        for (Decision d : options) {
-            if (d instanceof PlayCardDecision action) {
-                if (action.card().type() == Card.Type.CODE_REVIEW) {
-                    return action;
-                }
-            }
-        }
-        for (Decision d : options) {
-            if (d instanceof PlayCardDecision action) {
-                if (action.card().type() == Card.Type.EVERGREEN_TEST && bugsGiven < 7) {
-                    bugsGiven++;
-                    return action;
-                } if (action.card().type() == Card.Type.RANSOMWARE) {
-                    return action;
-                }
-            }
-        }
-        return options.get(0); // play the first option (maybe an action, maybe a cryptocoin)
+        return options.get(0); // play the first option (maybe an IPO, maybe a cryptocoin)
     }
 
     private Decision buyCardChooser(ImmutableList<Decision> options) {
@@ -189,25 +172,7 @@ public final class IPOspam implements Player {
             return buyFramework;
         }
 
-        // if (dogeCount < 2) {
-        //     BuyDecision dge = findAndBuyCard(options, Card.Type.DOGECOIN);
-        //     if (dge != null) {
-        //         dogeCount++;
-        //         return dge;
-        //     }
-        // }
-
-        // seems like hack is bad. will test more later.
-        // if (hackCount < 1) {
-        //     BuyDecision hack = findAndBuyCard(options, Card.Type.HACK);
-        //     if (hack != null) {
-        //         hackCount++;
-        //         return hack;
-        //     }
-        // }
-
-
-
+        // always buy ipo
         BuyDecision ipo = findAndBuyCard(options, Card.Type.IPO);
         if (ipo != null) {
             return ipo;
@@ -221,29 +186,6 @@ public final class IPOspam implements Player {
                 return eth;
             }
         }
-
-
-        // // Prioritize EVERGREEN if we don't have many compared to CODE_REVIEW
-        // if (cardDrawCount - codeCount <= 1) {
-            // BuyDecision evergreen = findAndBuyCard(options, Card.Type.EVERGREEN_TEST);
-            // if (evergreen != null && evergreenCount < 3) {
-            //     evergreenCount++;
-            //     cardDrawCount++;
-            //     return evergreen;
-            // }
-            // BuyDecision ransomware = findAndBuyCard(options, Card.Type.RANSOMWARE);
-            // if (ransomware != null) {
-            //     cardDrawCount++;
-            //     return ransomware;
-            // }
-        // }
-
-        // // Buy CODE_REVIEW if available
-        // BuyDecision code = findAndBuyCard(options, Card.Type.CODE_REVIEW);
-        // if (code != null) {
-        //     codeCount++;
-        //     return code;
-        // }
 
         for (Decision d : options) {
             if (d instanceof EndPhaseDecision end) {
