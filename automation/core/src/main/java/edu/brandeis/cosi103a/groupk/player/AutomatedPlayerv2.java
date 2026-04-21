@@ -40,7 +40,6 @@ public final class AutomatedPlayerv2 implements Player {
     // how many of each this player has bought this game
     private int ethereumCount;
     private int cardDrawCount;
-    private int evergreenCount;
     private int codeCount;
     private int frameworkCount;
     private int dogeCount;
@@ -49,8 +48,6 @@ public final class AutomatedPlayerv2 implements Player {
     private int bugsGiven;
     private GameObserver observer;
     private int hackCount;
-    private boolean turnOne = true;
-    private int discardedToHack = 0;
 
     /**
      * Creates a NewAutomatedPlayer with the given name.
@@ -157,7 +154,6 @@ public final class AutomatedPlayerv2 implements Player {
         }
 
         if (wantChoice != null) {
-            discardedToHack += 1;
             return wantChoice;
         }
         if (kindOfChoice != null) {
@@ -196,7 +192,7 @@ public final class AutomatedPlayerv2 implements Player {
             return buyFramework;
         }
 
-        if (dogeCount < 2) {
+        if (dogeCount < 4) {
             BuyDecision dge = findAndBuyCard(options, Card.Type.DOGECOIN);
             if (dge != null) {
                 dogeCount++;
@@ -205,13 +201,13 @@ public final class AutomatedPlayerv2 implements Player {
         }
 
         // seems like hack is bad. will test more later.
-        // if (hackCount < 1) {
-        //     BuyDecision hack = findAndBuyCard(options, Card.Type.HACK);
-        //     if (hack != null) {
-        //         hackCount++;
-        //         return hack;
-        //     }
-        // }
+        if (hackCount < 2) {
+            BuyDecision hack = findAndBuyCard(options, Card.Type.HACK);
+            if (hack != null) {
+                hackCount++;
+                return hack;
+            }
+        }
 
         // Prioritize ETHEREUM early to increase buying power.
         if (ethereumCount < 2) {
@@ -224,12 +220,12 @@ public final class AutomatedPlayerv2 implements Player {
 
         // Prioritize EVERGREEN if we don't have many compared to CODE_REVIEW
         if (cardDrawCount - codeCount <= 1) {
-            BuyDecision evergreen = findAndBuyCard(options, Card.Type.EVERGREEN_TEST);
-            if (evergreen != null && evergreenCount < 3) {
-                evergreenCount++;
-                cardDrawCount++;
-                return evergreen;
-            }
+            // BuyDecision evergreen = findAndBuyCard(options, Card.Type.EVERGREEN_TEST);
+            // if (evergreen != null && evergreenCount < 3) {
+            //     evergreenCount++;
+            //     cardDrawCount++;
+            //     return evergreen;
+            // }
             BuyDecision ransomware = findAndBuyCard(options, Card.Type.RANSOMWARE);
             if (ransomware != null) {
                 cardDrawCount++;
