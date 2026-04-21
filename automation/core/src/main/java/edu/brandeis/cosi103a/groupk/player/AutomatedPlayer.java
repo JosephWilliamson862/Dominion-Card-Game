@@ -34,7 +34,7 @@ import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
  * <li>If no preferred buy exists, end the phase when possible.</li>
  * </ul>
  */
-public final class NewAutomatedPlayer implements Player {
+public final class AutomatedPlayer implements Player {
 
     private final String name;
     // how many of each this player has bought this game
@@ -52,7 +52,7 @@ public final class NewAutomatedPlayer implements Player {
      *
      * @param name the player's name
      */
-    public NewAutomatedPlayer(String name) {
+    public AutomatedPlayer(String name) {
         this(name, null);
     }
 
@@ -62,7 +62,7 @@ public final class NewAutomatedPlayer implements Player {
      * @param name the player's name
      * @param observer the game observer
      */
-    public NewAutomatedPlayer(String name, GameObserver observer) {
+    public AutomatedPlayer(String name, GameObserver observer) {
         this.name = name;
         this.observer = observer;
     }
@@ -136,20 +136,20 @@ public final class NewAutomatedPlayer implements Player {
             return buyFramework;
         }
 
+        if (dogeCount < 2) {
+            BuyDecision dge = findAndBuyCard(options, Card.Type.DOGECOIN);
+            if (dge != null) {
+                dogeCount++;
+                return dge;
+            }
+        }
+
         // Prioritize ETHEREUM early to increase buying power.
         if (ethereumCount < 2) {
             BuyDecision eth = findAndBuyCard(options, Card.Type.ETHEREUM);
             if (eth != null) {
                 ethereumCount++;
                 return eth;
-            }
-        }
-
-        if (dogeCount < 2) {
-            BuyDecision dge = findAndBuyCard(options, Card.Type.DOGECOIN);
-            if (dge != null) {
-                dogeCount++;
-                return dge;
             }
         }
 

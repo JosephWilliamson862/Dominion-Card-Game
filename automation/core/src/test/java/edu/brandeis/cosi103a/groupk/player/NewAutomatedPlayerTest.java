@@ -15,7 +15,7 @@ import edu.brandeis.cosi.atg.state.GameState;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for {@link NewAutomatedPlayer}.
+ * Unit tests for {@link AutomatedPlayer}.
  *
  * <p>
  * These tests verify the automated player's decision-making strategy including:
@@ -34,7 +34,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testGetName() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
         assertEquals("Test Bot", player.getName());
     }
 
@@ -43,7 +43,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test(expected = IllegalStateException.class)
     public void testThrowsExceptionWhenNoOptions() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
         ImmutableList<Decision> emptyOptions = ImmutableList.of();
         player.makeDecision(null, emptyOptions);
     }
@@ -53,7 +53,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testBuyFrameworkWhenAvailable() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
 
         BuyDecision ethereum = new BuyDecision(Card.Type.ETHEREUM);
         BuyDecision framework = new BuyDecision(Card.Type.FRAMEWORK);
@@ -72,7 +72,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testPrioritizesEthereumEarly() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
 
         BuyDecision ethereum = new BuyDecision(Card.Type.ETHEREUM);
         BuyDecision codeReview = new BuyDecision(Card.Type.CODE_REVIEW);
@@ -91,7 +91,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testBuysCodeReviewWithoutPreferredOptions() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
 
         // Setup: simulate having bought ETHEREUM twice and some CODE_REVIEW
         BuyDecision ethereum = new BuyDecision(Card.Type.ETHEREUM);
@@ -116,7 +116,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testPrefersEndPhaseWhenNoDesirableCards() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
 
         // First, buy some ETHEREUM and CODE_REVIEW to establish state
         BuyDecision ethereum = new BuyDecision(Card.Type.ETHEREUM);
@@ -143,7 +143,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testAccumulatesDogecoinEarly() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
 
         BuyDecision ethereum = new BuyDecision(Card.Type.ETHEREUM);
         BuyDecision dogecoin = new BuyDecision(Card.Type.DOGECOIN);
@@ -171,7 +171,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testPrioritizesEvergreenWhenCodeCountIsLow() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
 
         BuyDecision ethereum = new BuyDecision(Card.Type.ETHEREUM);
         BuyDecision codeReview = new BuyDecision(Card.Type.CODE_REVIEW);
@@ -195,7 +195,7 @@ public class NewAutomatedPlayerTest {
      */
     @Test
     public void testMultipleDecisionsWithCardTracking() {
-        NewAutomatedPlayer player = new NewAutomatedPlayer("Test Bot");
+        AutomatedPlayer player = new AutomatedPlayer("Test Bot");
 
         BuyDecision ethereum = new BuyDecision(Card.Type.ETHEREUM);
         BuyDecision dogecoin = new BuyDecision(Card.Type.DOGECOIN);
