@@ -11,6 +11,7 @@ import java.util.Optional;
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.decisions.BuyDecision;
 import edu.brandeis.cosi.atg.decisions.Decision;
+import edu.brandeis.cosi.atg.decisions.DiscardCardDecision;
 import edu.brandeis.cosi.atg.event.Event;
 import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
@@ -21,7 +22,8 @@ import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
 /**
  * Automated {@link Player} that follows a hard-coded priority policy.
  *
- * <p>Behavior summary:
+ * <p>
+ * Behavior summary:
  * <ul>
  * <li>If action plays are available, prefer {@code CODE_REVIEW}; otherwise play
  * the first action offered.</li>
@@ -43,7 +45,6 @@ public final class AutomatedPlayer implements Player {
     private int codeCount;
     private int frameworkCount;
     private int dogeCount;
-    // Approximate pressure signal incremented when we play a non-CODE_REVIEW action.
     private int bugsGiven;
     private GameObserver observer;
 
@@ -59,7 +60,7 @@ public final class AutomatedPlayer implements Player {
     /**
      * Creates a NewAutomatedPlayer with the given name and observer.
      *
-     * @param name the player's name
+     * @param name     the player's name
      * @param observer the game observer
      */
     public AutomatedPlayer(String name, GameObserver observer) {
@@ -80,7 +81,7 @@ public final class AutomatedPlayer implements Player {
     /**
      * Chooses a decision from legal options using this player's fixed heuristics.
      *
-     * @param state the current game state
+     * @param state   the current game state
      * @param options the list of legal decisions
      * @return the chosen decision
      * @throws IllegalStateException if no options are provided
@@ -98,7 +99,7 @@ public final class AutomatedPlayer implements Player {
     }
 
     public Decision makeDecision(GameState state,
-                                 ImmutableList<Decision> options) {
+            ImmutableList<Decision> options) {
         return makeDecision(state, options, Optional.empty());
     }
 
@@ -111,21 +112,27 @@ public final class AutomatedPlayer implements Player {
      */
     private Decision decision(ImmutableList<Decision> options) {
         if (options.stream().anyMatch(d -> d instanceof PlayCardDecision)) {
-            PlayCardDecision firstAction = null;
 
             for (Decision d : options) {
                 if (d instanceof PlayCardDecision action) {
                     if (action.card().type() == Card.Type.CODE_REVIEW) {
                         return action;
                     }
-                    if (firstAction == null) {
-                        firstAction = action;
-                        bugsGiven++; // this means we played an evergreen test
-                    }
                 }
             }
+            for (Decision d : options) {
+                if (d instanceof PlayCardDecision action) {
+                    if (action.card().type() == Card.Type.EVERGREEN_TEST) {
+                        bugsGiven++;
+                        return action;
+                    } else return action; // play the first action if no code review
+                }
+            }
+            return options.get(options.size() - 1); // last option when we are out of cards
+        }
 
-            return firstAction;
+        if (options.stream().anyMatch(d -> d instanceof DiscardCardDecision)) {
+            return discardCardChooser(options);
         }
 
         // if we pass that we're in the buy phase
@@ -195,6 +202,46 @@ public final class AutomatedPlayer implements Player {
                 .filter(d -> d instanceof BuyDecision buy && Arrays.asList(types).contains(buy.cardType()))
                 .findFirst()
                 .orElse(null);
+    }
+
+    private Decision discardCardChooser(ImmutableList<Decision> options) {
+        Card.Type.Category[] wantToDiscard = {Card.Type.Category.VICTORY};
+        Card.Type[] kindofWantToDiscard = {Card.Type.BITCOIN};
+        Card.Type[] discardBackup = {Card.Type.ETHEREUM, Card.Type.EVERGREEN_TEST, Card.Type.HACK};
+
+        DiscardCardDecision wantChoice = null;
+        DiscardCardDecision kindOfChoice = null;
+        DiscardCardDecision backupChoice = null;
+
+        for (Decision d : options) {
+            if (d instanceof DiscardCardDecision discard) {
+                if (Arrays.asList(wantToDiscard).contains(discard.card().type().category())) {
+                    if (wantChoice == null) {
+                        wantChoice = discard;
+                    }
+                } else if (Arrays.asList(kindofWantToDiscard).contains(discard.card().type())) {
+                    if (kindOfChoice == null) {
+                        kindOfChoice = discard;
+                    }
+                } else if (Arrays.asList(discardBackup).contains(discard.card().type())) {
+                    if (backupChoice == null) {
+                        backupChoice = discard;
+                    }
+                }
+            }
+        }
+
+        if (wantChoice != null) {
+            return wantChoice;
+        }
+        if (kindOfChoice != null) {
+            return kindOfChoice;
+        }
+        if (backupChoice != null) {
+            return backupChoice;
+        }
+
+        return options.get(options.size() - 1); // last option in case
     }
 
     /**

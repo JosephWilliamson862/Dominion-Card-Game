@@ -6,7 +6,9 @@ import java.util.Optional;
 
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.decisions.BuyDecision;
+import edu.brandeis.cosi.atg.decisions.ChooseEffectDecision;
 import edu.brandeis.cosi.atg.decisions.Decision;
+import edu.brandeis.cosi.atg.decisions.DiscardCardDecision;
 import edu.brandeis.cosi.atg.event.Event;
 import edu.brandeis.cosi.atg.event.GameObserver;
 import edu.brandeis.cosi.atg.player.Player;
@@ -18,7 +20,8 @@ import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
  * Automated {@link Player} that adapts its buy priorities to the first two
  * opening hands it sees.
  *
- * <p>Behavior summary:
+ * <p>
+ * Behavior summary:
  * <ul>
  * <li>If action plays are available, prefer {@code CODE_REVIEW}; otherwise play
  * the first action offered.</li>
@@ -33,26 +36,21 @@ import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
  */
 public final class AutomatedPlayerv2 implements Player {
 
-    private enum OpeningHandProfile {
-        UNDECIDED,
-        MONEY_HEAVY,
-        BALANCED
-    }
-
-    private static final int OPENING_HANDS_TO_SAMPLE = 2;
-    private static final int OPENING_HAND_MARGIN = 1;
-
     private final String name;
     // how many of each this player has bought this game
     private int ethereumCount;
+    private int cardDrawCount;
     private int evergreenCount;
     private int codeCount;
     private int frameworkCount;
     private int dogeCount;
-    // Approximate pressure signal incremented when we play a non-CODE_REVIEW action.
+    // Approximate pressure signal incremented when we play a non-CODE_REVIEW
+    // action.
     private int bugsGiven;
     private GameObserver observer;
+    private int hackCount;
     private boolean turnOne = true;
+    private int discardedToHack = 0;
 
     /**
      * Creates a NewAutomatedPlayer with the given name.
@@ -66,7 +64,7 @@ public final class AutomatedPlayerv2 implements Player {
     /**
      * Creates a NewAutomatedPlayer with the given name and observer.
      *
-     * @param name the player's name
+     * @param name     the player's name
      * @param observer the game observer
      */
     public AutomatedPlayerv2(String name, GameObserver observer) {
@@ -87,7 +85,7 @@ public final class AutomatedPlayerv2 implements Player {
     /**
      * Chooses a decision from legal options using this player's fixed heuristics.
      *
-     * @param state the current game state
+     * @param state   the current game state
      * @param options the list of legal decisions
      * @return the chosen decision
      * @throws IllegalStateException if no options are provided
@@ -105,7 +103,7 @@ public final class AutomatedPlayerv2 implements Player {
     }
 
     public Decision makeDecision(GameState state,
-                                 ImmutableList<Decision> options) {
+            ImmutableList<Decision> options) {
         return makeDecision(state, options, Optional.empty());
     }
 
@@ -117,25 +115,80 @@ public final class AutomatedPlayerv2 implements Player {
      * METHOD cards instead, falling back to EXPECTED_VALUE logic otherwise.
      */
     private Decision decision(ImmutableList<Decision> options) {
-        if (options.stream().anyMatch(d -> d instanceof PlayCardDecision)) {
-            PlayCardDecision firstAction = null;
+        if (options.get(0) instanceof PlayCardDecision) {
+            return playCardChooser(options);
+        } else if (options.get(0) instanceof DiscardCardDecision) {
+            return discardCardChooser(options);
+        } else if (options.get(0) instanceof BuyDecision) {
+            return buyCardChooser(options);
+        } else if (options.get(0) instanceof ChooseEffectDecision) {
+            return chooseEffectChooser(options);
+        } else if (options.get(0) instanceof EndPhaseDecision) {
+            return options.get(0);
+        }
+        throw new IllegalStateException("No valid decision type"); 
+    }
 
-            for (Decision d : options) {
-                if (d instanceof PlayCardDecision action) {
-                    if (action.card().type() == Card.Type.CODE_REVIEW) {
-                        return action;
+    private Decision discardCardChooser(ImmutableList<Decision> options) {
+        Card.Type.Category[] wantToDiscard = {Card.Type.Category.VICTORY};
+        Card.Type[] kindofWantToDiscard = {Card.Type.BITCOIN};
+        Card.Type[] discardBackup = {Card.Type.ETHEREUM, Card.Type.EVERGREEN_TEST,  Card.Type.HACK};
+
+        DiscardCardDecision wantChoice = null;
+        DiscardCardDecision kindOfChoice = null;
+        DiscardCardDecision backupChoice = null;
+
+        for (Decision d : options) {
+            if (d instanceof DiscardCardDecision discard) {
+                if (Arrays.asList(wantToDiscard).contains(discard.card().type().category())) {
+                    if (wantChoice == null) {
+                        wantChoice = discard;
                     }
-                    if (firstAction == null) {
-                        firstAction = action;
-                        bugsGiven++; // this means we played an evergreen test
+                } else if (Arrays.asList(kindofWantToDiscard).contains(discard.card().type())) {
+                    if (kindOfChoice == null) {
+                        kindOfChoice = discard;
+                    }
+                } else if (Arrays.asList(discardBackup).contains(discard.card().type())) {
+                    if (backupChoice == null) {
+                        backupChoice = discard;
                     }
                 }
             }
-
-            return firstAction;
         }
 
-        // if we pass that we're in the buy phase
+        if (wantChoice != null) {
+            discardedToHack += 1;
+            return wantChoice;
+        }
+        if (kindOfChoice != null) {
+            return kindOfChoice;
+        }
+        if (backupChoice != null) {
+            return backupChoice;
+        }
+        return options.get(options.size() - 1); // last option in case
+    }
+
+    private Decision playCardChooser(ImmutableList<Decision> options) {
+        for (Decision d : options) {
+            if (d instanceof PlayCardDecision action) {
+                if (action.card().type() == Card.Type.CODE_REVIEW) {
+                    return action;
+                }
+            }
+        }
+        for (Decision d : options) {
+            if (d instanceof PlayCardDecision action) {
+                if (action.card().type() == Card.Type.EVERGREEN_TEST) {
+                    bugsGiven++;
+                    return action;
+                }
+            }
+        }
+        return options.get(0); // play the first option (maybe an action, maybe a cryptocoin)
+    }
+
+    private Decision buyCardChooser(ImmutableList<Decision> options) {
 
         BuyDecision buyFramework = buyFramework(options);
         if (buyFramework != null) {
@@ -149,14 +202,16 @@ public final class AutomatedPlayerv2 implements Player {
                 dogeCount++;
                 return dge;
             }
-        } 
-
-        // buy evergreen if its turn one
-        if (turnOne && BuyDecision evergreen = findAndBuyCard(options, Card.Type.EVERGREEN_TEST) != null) {
-            evergreenCount++;
-            return evergreen;
         }
-        turnOne = false;
+
+        // seems like hack is bad. will test more later.
+        // if (hackCount < 1) {
+        //     BuyDecision hack = findAndBuyCard(options, Card.Type.HACK);
+        //     if (hack != null) {
+        //         hackCount++;
+        //         return hack;
+        //     }
+        // }
 
         // Prioritize ETHEREUM early to increase buying power.
         if (ethereumCount < 2) {
@@ -168,14 +223,19 @@ public final class AutomatedPlayerv2 implements Player {
         }
 
         // Prioritize EVERGREEN if we don't have many compared to CODE_REVIEW
-        if (evergreenCount - codeCount <= 1) {
+        if (cardDrawCount - codeCount <= 1) {
             BuyDecision evergreen = findAndBuyCard(options, Card.Type.EVERGREEN_TEST);
-            if (evergreen != null) {
+            if (evergreen != null && evergreenCount < 3) {
                 evergreenCount++;
+                cardDrawCount++;
                 return evergreen;
             }
+            BuyDecision ransomware = findAndBuyCard(options, Card.Type.RANSOMWARE);
+            if (ransomware != null) {
+                cardDrawCount++;
+                return ransomware;
+            }
         }
-
         // Buy CODE_REVIEW if available
         BuyDecision code = findAndBuyCard(options, Card.Type.CODE_REVIEW);
         if (code != null) {
@@ -187,7 +247,18 @@ public final class AutomatedPlayerv2 implements Player {
                 return end; // dont want to buy anything bad
             }
         }
-        return options.get(options.size() - 1); // last option in case
+        // throw error if no buy or end phase options, since that should never happen
+        throw new IllegalStateException("No buy or end phase options");
+    }
+
+    private Decision chooseEffectChooser(ImmutableList<Decision> options) {
+        for (Decision d : options) {
+            ChooseEffectDecision.Effect effect = ((ChooseEffectDecision) d).effect();
+            if (effect == ChooseEffectDecision.Effect.RANSOMWARE_DISCARD_TWO) {
+                return d;
+            }
+        }
+        return options.get(0);
     }
 
     private BuyDecision buyFramework(ImmutableList<Decision> options) {
@@ -205,11 +276,6 @@ public final class AutomatedPlayerv2 implements Player {
      * Find a BuyDecision for any of the given card types.
      */
     private BuyDecision findAndBuyCard(ImmutableList<Decision> options, Card.Type... types) {
-
-        BuyDecision buyFramework = buyFramework(options);
-        if (buyFramework != null) {
-            return buyFramework;
-        }
         return (BuyDecision) options.stream()
                 .filter(d -> d instanceof BuyDecision buy && Arrays.asList(types).contains(buy.cardType()))
                 .findFirst()
