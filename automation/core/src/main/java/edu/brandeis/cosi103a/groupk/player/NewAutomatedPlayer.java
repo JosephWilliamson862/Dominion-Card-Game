@@ -1,4 +1,6 @@
-/** Automated player with an enhanced strategy beyond basic Big Money: plays action cards and makes smarter buy decisions. */
+/**
+ * Automated player that uses a fixed heuristic for action play and buys.
+ */
 
 package edu.brandeis.cosi103a.groupk.player;
 
@@ -17,23 +19,20 @@ import edu.brandeis.cosi.atg.decisions.PlayCardDecision;
 import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
 
 /**
- * Automated {@link Player} that follows the "Big Money" strategy for
- * Automation: The Game.
+ * Automated {@link Player} that follows a hard-coded priority policy.
  *
- * <p>
- * Supported strategies:
+ * <p>Behavior summary:
  * <ul>
- * <li><b>BASIC</b>: Always buy a FRAMEWORK if possible; otherwise buy the
- * highest-value money card.</li>
- * <li><b>EXPECTED_VALUE</b>: Delay buying FRAMEWORKs until the deck has
- * sufficient money-buying power.</li>
- * <li><b>EXPECTED_VALUE_AND_NO_LOSE_END</b>: In addition to EXPECTED_VALUE,
- * avoid buying the final FRAMEWORK if it would end the game while losing.</li>
+ * <li>If action plays are available, prefer {@code CODE_REVIEW}; otherwise play
+ * the first action offered.</li>
+ * <li>In buy phase, attempt to buy {@code FRAMEWORK} first, with one late-game
+ * guard that may choose {@code MODULE}/{@code METHOD} instead.</li>
+ * <li>If no framework-related choice is taken, buy by priority:
+ * {@code ETHEREUM} (up to 2), {@code DOGECOIN} (up to 2),
+ * {@code EVERGREEN_TEST} (when not far ahead of {@code CODE_REVIEW}), then
+ * {@code CODE_REVIEW}.</li>
+ * <li>If no preferred buy exists, end the phase when possible.</li>
  * </ul>
- *
- * <p>
- * The strategy is chosen at construction time and remains fixed for the
- * duration of the game.
  */
 public final class NewAutomatedPlayer implements Player {
 
@@ -42,18 +41,30 @@ public final class NewAutomatedPlayer implements Player {
     private int ethereumCount;
     private int evergreenCount;
     private int codeCount;
-    private int frameworkCount; // Track FRAMEWORKs to avoid losing by buying the last one
+    private int frameworkCount;
     private int dogeCount;
+    // Approximate pressure signal incremented when we play a non-CODE_REVIEW action.
     private int bugsGiven;
+    private GameObserver observer;
 
     /**
-     * Creates a NewAutomatedPlayer with the given name and strategy.
+     * Creates a NewAutomatedPlayer with the given name.
      *
-     * @param name     the player's name
-     * @param strategy the strategy this player will use
+     * @param name the player's name
      */
     public NewAutomatedPlayer(String name) {
+        this(name, null);
+    }
+
+    /**
+     * Creates a NewAutomatedPlayer with the given name and observer.
+     *
+     * @param name the player's name
+     * @param observer the game observer
+     */
+    public NewAutomatedPlayer(String name, GameObserver observer) {
         this.name = name;
+        this.observer = observer;
     }
 
     /**
@@ -67,10 +78,9 @@ public final class NewAutomatedPlayer implements Player {
     }
 
     /**
-     * Chooses a decision from the list of legal options provided by the Engine,
-     * according to the configured Big Money strategy.
+     * Chooses a decision from legal options using this player's fixed heuristics.
      *
-     * @param state   the current game state
+     * @param state the current game state
      * @param options the list of legal decisions
      * @return the chosen decision
      * @throws IllegalStateException if no options are provided
@@ -126,7 +136,7 @@ public final class NewAutomatedPlayer implements Player {
             return buyFramework;
         }
 
-        // Prioritize ETH early to increase buying power
+        // Prioritize ETHEREUM early to increase buying power.
         if (ethereumCount < 2) {
             BuyDecision eth = findAndBuyCard(options, Card.Type.ETHEREUM);
             if (eth != null) {
@@ -163,7 +173,6 @@ public final class NewAutomatedPlayer implements Player {
                 return end; // dont want to buy anything bad
             }
         }
-        System.out.println("what??");
         return options.get(options.size() - 1); // last option in case
     }
 
@@ -201,6 +210,6 @@ public final class NewAutomatedPlayer implements Player {
 
     @Override
     public Optional<GameObserver> getObserver() {
-        return Optional.empty();
+        return Optional.ofNullable(this.observer);
     }
 }

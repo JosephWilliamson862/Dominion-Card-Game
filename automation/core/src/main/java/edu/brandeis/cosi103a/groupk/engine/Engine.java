@@ -18,6 +18,7 @@ import edu.brandeis.cosi.atg.event.GameEndEvent;
 import edu.brandeis.cosi.atg.event.EndTurnEvent;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
@@ -56,8 +57,10 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
     private final PhaseRunner phaseRunner;
     private final Scorer scorer;
     private final Random random;
+    private final EventHistoryObserver eventHistoryObserver;
     private Consumer<String> eventLogger = event -> {};
     private GameObserver observer;
+    private GameObserver effectiveObserver;
 
     /**
      * Creates an engine for a game with the given players.
@@ -83,8 +86,10 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
         this.decisionHandler = new DecisionHandler();
         this.stateBuilder = new GameStateBuilder();
         this.cardEffectHandler = new CardEffectHandler(supply, decisionHandler, stateBuilder);
-        setObserver(observer);
-        this.phaseRunner = new PhaseRunner(supply, decisionHandler, cardEffectHandler, stateBuilder, observer);
+        this.eventHistoryObserver = new EventHistoryObserver();
+        this.effectiveObserver = eventHistoryObserver;
+        this.phaseRunner = new PhaseRunner(supply, decisionHandler, cardEffectHandler, stateBuilder, effectiveObserver);
+        this.cardEffectHandler.setObserver(effectiveObserver);
         this.scorer = new Scorer();
 
         this.playerStates = new ArrayList<>(numPlayers);
@@ -103,15 +108,39 @@ public final class Engine implements edu.brandeis.cosi.atg.engine.Engine {
     @Override
     public void setObserver(GameObserver observer) {
         this.observer = observer;
+        if (observer == null) {
+            this.effectiveObserver = eventHistoryObserver;
+        } else {
+            this.effectiveObserver = (state, event) -> {
+                eventHistoryObserver.notifyEvent(state, event);
+                observer.notifyEvent(state, event);
+            };
+        }
+        phaseRunner.setObserver(this.effectiveObserver);
+        cardEffectHandler.setObserver(this.effectiveObserver);
     }
 
     public GameObserver getObserver() {
         return this.observer;
     }
 
+    /**
+     * Returns the observer that stores all emitted events for later inspection.
+     */
+    public EventHistoryObserver getEventHistoryObserver() {
+        return this.eventHistoryObserver;
+    }
+
+    /**
+     * Returns a snapshot of all observed events in emission order.
+     */
+    public List<EventHistoryObserver.ObservedEvent> getObservedEvents() {
+        return Collections.unmodifiableList(eventHistoryObserver.getEvents());
+    }
+
     public void notifyObserver(GameState state, Event event) {
-        if (observer != null) {
-            observer.notifyEvent(state, event);
+        if (effectiveObserver != null) {
+            effectiveObserver.notifyEvent(state, event);
         }
     }
 
