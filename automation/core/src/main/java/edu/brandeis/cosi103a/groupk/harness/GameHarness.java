@@ -9,6 +9,9 @@ import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
 import edu.brandeis.cosi.atg.state.PlayerResult;
 import edu.brandeis.cosi103a.groupk.player.AutomatedPlayer;
+import edu.brandeis.cosi103a.groupk.player.AutomatedPlayerv2;
+import edu.brandeis.cosi103a.groupk.player.AutomatedPlayerv3;
+import edu.brandeis.cosi103a.groupk.player.IPOspam;
 
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -90,7 +93,8 @@ public final class GameHarness {
     }
 
     /**
-     * Initializes players from the given types ("human", "robot", "probot", or "network").
+    * Initializes players from the given types ("human", "robot", "probot", "probot2",
+    * "probot3", "ipo", or "network").
      * For "network", assigns a client-generated UUID and builds a {@link NetworkPlayerClient}; the player server
      * creates the backing {@link BigMoneyPlayer} on the first {@code /decide} or {@code /log-event} for that UUID.
      *
@@ -109,12 +113,18 @@ public final class GameHarness {
             } else if (type.equals("robot")) {
                 players.add(new BigMoneyPlayer(name));
             } else if(type.equals("probot")) {
-                    players.add(new AutomatedPlayer(name));
+                players.add(new AutomatedPlayer(name));
+            } else if (type.equals("probot2")) {
+                players.add(new AutomatedPlayerv2(name));
+            } else if (type.equals("probot3")) {
+                players.add(new AutomatedPlayerv3(name));
+            } else if (type.equals("ipo")) {
+                players.add(new IPOspam(name));
             } else if (type.equals("network")) {
                 UUID playerUuid = UUID.randomUUID();
                 players.add(new NetworkPlayerClient(baseUrl, playerUuid.toString(), name));
             } else {
-                throw new IllegalArgumentException("Player type must be \"human\", \"robot\", or \"network\" or \"probot\".");
+                throw new IllegalArgumentException("Player type must be \"human\", \"robot\", \"probot\", \"probot2\", \"probot3\", \"ipo\", or \"network\".");
             }
         }
 
@@ -153,11 +163,11 @@ public final class GameHarness {
     }
    
     /**
-     * Asks whether the given seat should be human(h), robot(r), or network(n); returns "human", "robot", or "network".
+     * Asks which player type to use for the given seat.
      */
     private static String getPlayer(Scanner console, String firstOrSecond) {
         while (true) {
-            System.out.println("Would you like the " + firstOrSecond + " player to be human(h), robot(r), probot(p), or network(n)?");
+            System.out.println("Would you like the " + firstOrSecond + " player to be human(h), robot(r), probot(p), probot2(2), probot3(3), ipo(i), or network(n)?");
             String input = console.next();
             if (input.equalsIgnoreCase("h")) {
                 return "human";
@@ -167,8 +177,14 @@ public final class GameHarness {
                 return "network";
             } else if (input.equalsIgnoreCase("p")) {
                 return "probot";
+            } else if (input.equals("2")) {
+                return "probot2";
+            } else if (input.equals("3")) {
+                return "probot3";
+            } else if (input.equalsIgnoreCase("i")) {
+                return "ipo";
             } else {
-                System.out.println("Please respond with \"h\" for human, \"r\" for robot, or \"n\" for network.");
+                System.out.println("Please respond with h, r, p, 2, 3, i, or n.");
             }
         }
     }
