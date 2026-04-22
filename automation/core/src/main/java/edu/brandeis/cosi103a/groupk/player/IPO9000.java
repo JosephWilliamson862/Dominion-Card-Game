@@ -159,9 +159,18 @@ public final class IPO9000 implements Player {
     }
 
     private Decision playCardChooser(ImmutableList<Decision> options) {
+        // First priority: IPO
         for (Decision d : options) {
             if (d instanceof PlayCardDecision action) {
                 if (action.card().type() == Card.Type.IPO) {
+                    return action;
+                }
+            }
+        }
+        // Second priority: CODE_REVIEW
+        for (Decision d : options) {
+            if (d instanceof PlayCardDecision action) {
+                if (action.card().type() == Card.Type.CODE_REVIEW) {
                     return action;
                 }
             }
