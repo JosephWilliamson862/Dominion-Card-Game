@@ -12,11 +12,11 @@ import edu.brandeis.cosi.atg.decisions.PlayCardDecision;
 
 import static org.junit.Assert.assertSame;
 
-public class AutomatedPlayerv2Test {
+public class IPO9000Test {
 
     @Test
     public void discardChooserPrefersWantToDiscardOverBitcoin() {
-        AutomatedPlayerv2 player = new AutomatedPlayerv2("Bot");
+        IPO9000 player = new IPO9000("Bot");
         Card framework = new Card(Card.Type.FRAMEWORK, 1);
         Card bitcoin = new Card(Card.Type.BITCOIN, 2);
 
@@ -31,7 +31,7 @@ public class AutomatedPlayerv2Test {
 
     @Test
     public void discardChooserNeverChoosesBitcoinWhenWantToDiscardExistsLater() {
-        AutomatedPlayerv2 player = new AutomatedPlayerv2("Bot");
+        IPO9000 player = new IPO9000("Bot");
         Card bitcoin = new Card(Card.Type.BITCOIN, 1);
         Card bug = new Card(Card.Type.BUG, 2);
 
@@ -46,7 +46,7 @@ public class AutomatedPlayerv2Test {
 
     @Test
     public void chooseEffectPrefersRansomwareDiscardTwo() {
-        AutomatedPlayerv2 player = new AutomatedPlayerv2("Bot");
+        IPO9000 player = new IPO9000("Bot");
         ChooseEffectDecision discardTwo = new ChooseEffectDecision(ChooseEffectDecision.Effect.RANSOMWARE_DISCARD_TWO);
         ChooseEffectDecision gainBug = new ChooseEffectDecision(ChooseEffectDecision.Effect.RANSOMWARE_GAIN_BUG);
 
@@ -59,7 +59,7 @@ public class AutomatedPlayerv2Test {
 
     @Test
     public void playChooserPrefersCodeReview() {
-        AutomatedPlayerv2 player = new AutomatedPlayerv2("Bot");
+        IPO9000 player = new IPO9000("Bot");
         Card codeReview = new Card(Card.Type.CODE_REVIEW, 1);
         Card evergreen = new Card(Card.Type.EVERGREEN_TEST, 2);
 
@@ -74,7 +74,7 @@ public class AutomatedPlayerv2Test {
 
     @Test
     public void buyChooserPrefersEthereumOverRansomware() {
-        AutomatedPlayerv2 player = new AutomatedPlayerv2("Bot");
+        IPO9000 player = new IPO9000("Bot");
         ImmutableList<Decision> options = ImmutableList.of(
                 new BuyDecision(Card.Type.ETHEREUM),
                 new BuyDecision(Card.Type.RANSOMWARE),

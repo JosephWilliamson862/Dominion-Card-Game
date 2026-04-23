@@ -9,7 +9,7 @@ import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
 import edu.brandeis.cosi.atg.state.PlayerResult;
 import edu.brandeis.cosi103a.groupk.player.AutomatedPlayer;
-import edu.brandeis.cosi103a.groupk.player.AutomatedPlayerv2;
+import edu.brandeis.cosi103a.groupk.player.IPO9000;
 import edu.brandeis.cosi103a.groupk.player.AutomatedPlayerv3;
 import edu.brandeis.cosi103a.groupk.player.IPOspam;
 
@@ -114,8 +114,8 @@ public final class GameHarness {
                 players.add(new BigMoneyPlayer(name));
             } else if(type.equals("probot")) {
                 players.add(new AutomatedPlayer(name));
-            } else if (type.equals("probot2")) {
-                players.add(new AutomatedPlayerv2(name));
+            } else if (type.equals("IPO9000")) {
+                players.add(new IPO9000(name));
             } else if (type.equals("probot3")) {
                 players.add(new AutomatedPlayerv3(name));
             } else if (type.equals("ipo")) {
@@ -124,7 +124,7 @@ public final class GameHarness {
                 UUID playerUuid = UUID.randomUUID();
                 players.add(new NetworkPlayerClient(baseUrl, playerUuid.toString(), name));
             } else {
-                throw new IllegalArgumentException("Player type must be \"human\", \"robot\", \"probot\", \"probot2\", \"probot3\", \"ipo\", or \"network\".");
+                throw new IllegalArgumentException("Player type must be \"human\", \"robot\", \"probot\", \"IPO9000\", \"probot3\", \"ipo\", or \"network\".");
             }
         }
 
@@ -167,7 +167,7 @@ public final class GameHarness {
      */
     private static String getPlayer(Scanner console, String firstOrSecond) {
         while (true) {
-            System.out.println("Would you like the " + firstOrSecond + " player to be human(h), robot(r), probot(p), probot2(2), probot3(3), ipo(i), or network(n)?");
+            System.out.println("Would you like the " + firstOrSecond + " player to be human(h), robot(r), probot(p), IPO9000(9000), probot3(3), ipo(i), or network(n)?");
             String input = console.next();
             if (input.equalsIgnoreCase("h")) {
                 return "human";
@@ -177,14 +177,14 @@ public final class GameHarness {
                 return "network";
             } else if (input.equalsIgnoreCase("p")) {
                 return "probot";
-            } else if (input.equals("2")) {
-                return "probot2";
+            } else if (input.equals("9000")) {
+                return "IPO9000";
             } else if (input.equals("3")) {
                 return "probot3";
             } else if (input.equalsIgnoreCase("i")) {
                 return "ipo";
             } else {
-                System.out.println("Please respond with h, r, p, 2, 3, i, or n.");
+                System.out.println("Please respond with h, r, p, 9000, 3, i, or n.");
             }
         }
     }

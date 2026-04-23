@@ -17,8 +17,7 @@ import edu.brandeis.cosi.atg.decisions.PlayCardDecision;
 import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
 
 /**
- * Automated {@link Player} that adapts its buy priorities to the first two
- * opening hands it sees.
+ * Automated {@link Player} that adapts
  *
  * <p>
  * Behavior summary:
@@ -34,27 +33,21 @@ import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
  * <li>If no preferred buy exists, end the phase when possible.</li>
  * </ul>
  */
-public final class AutomatedPlayerv2 implements Player {
+public final class IPO9000 implements Player {
 
     private final String name;
-    // how many of each this player has bought this game
-    private int ethereumCount;
-    private int cardDrawCount;
-    private int codeCount;
     private int frameworkCount;
-    private int dogeCount;
-    // Approximate pressure signal incremented when we play a non-CODE_REVIEW
-    // action.
     private int bugsGiven;
     private GameObserver observer;
-    private int hackCount;
+    private int testCount;
+    private int ipoCount;
 
     /**
      * Creates a NewAutomatedPlayer with the given name.
      *
      * @param name the player's name
      */
-    public AutomatedPlayerv2(String name) {
+    public IPO9000(String name) {
         this(name, null);
     }
 
@@ -64,7 +57,7 @@ public final class AutomatedPlayerv2 implements Player {
      * @param name     the player's name
      * @param observer the game observer
      */
-    public AutomatedPlayerv2(String name, GameObserver observer) {
+    public IPO9000(String name, GameObserver observer) {
         this.name = name;
         this.observer = observer;
     }
@@ -123,13 +116,13 @@ public final class AutomatedPlayerv2 implements Player {
         } else if (options.get(0) instanceof EndPhaseDecision) {
             return options.get(0);
         }
-        throw new IllegalStateException("No valid decision type"); 
+        throw new IllegalStateException("No valid decision type");
     }
 
     private Decision discardCardChooser(ImmutableList<Decision> options) {
-        Card.Type.Category[] wantToDiscard = {Card.Type.Category.VICTORY};
-        Card.Type[] kindofWantToDiscard = {Card.Type.BITCOIN};
-        Card.Type[] discardBackup = {Card.Type.ETHEREUM, Card.Type.EVERGREEN_TEST,  Card.Type.HACK};
+        Card.Type.Category[] wantToDiscard = { Card.Type.Category.VICTORY };
+        Card.Type[] kindofWantToDiscard = { Card.Type.BITCOIN };
+        Card.Type[] discardBackup = { Card.Type.ETHEREUM, Card.Type.EVERGREEN_TEST};
 
         DiscardCardDecision wantChoice = null;
         DiscardCardDecision kindOfChoice = null;
@@ -166,6 +159,15 @@ public final class AutomatedPlayerv2 implements Player {
     }
 
     private Decision playCardChooser(ImmutableList<Decision> options) {
+        // First priority: IPO
+        for (Decision d : options) {
+            if (d instanceof PlayCardDecision action) {
+                if (action.card().type() == Card.Type.IPO) {
+                    return action;
+                }
+            }
+        }
+        // Second priority: CODE_REVIEW
         for (Decision d : options) {
             if (d instanceof PlayCardDecision action) {
                 if (action.card().type() == Card.Type.CODE_REVIEW) {
@@ -173,15 +175,7 @@ public final class AutomatedPlayerv2 implements Player {
                 }
             }
         }
-        for (Decision d : options) {
-            if (d instanceof PlayCardDecision action) {
-                if (action.card().type() == Card.Type.EVERGREEN_TEST) {
-                    bugsGiven++;
-                    return action;
-                }
-            }
-        }
-        return options.get(0); // play the first option (maybe an action, maybe a cryptocoin)
+        return options.get(0); // play the first option (maybe whatever action is left, maybe a cryptocoin)
     }
 
     private Decision buyCardChooser(ImmutableList<Decision> options) {
@@ -192,52 +186,34 @@ public final class AutomatedPlayerv2 implements Player {
             return buyFramework;
         }
 
-        if (dogeCount < 4) {
-            BuyDecision dge = findAndBuyCard(options, Card.Type.DOGECOIN);
-            if (dge != null) {
-                dogeCount++;
-                return dge;
+        // buy DODGECOIN after many turns
+        BuyDecision doge = findAndBuyCard(options, Card.Type.DOGECOIN);
+        if (doge != null && ipoCount > 5) {
+            return doge;
+        }
+
+        // buy a single test if available, since it can be very good and we only want one
+        if (testCount < 1) {
+            BuyDecision test = findAndBuyCard(options, Card.Type.EVERGREEN_TEST);
+            if (test != null) {
+                testCount++;
+                return test;
             }
         }
 
-        // seems like hack is bad. will test more later.
-        if (hackCount < 2) {
-            BuyDecision hack = findAndBuyCard(options, Card.Type.HACK);
-            if (hack != null) {
-                hackCount++;
-                return hack;
-            }
+        // always buy ipo
+        BuyDecision ipo = findAndBuyCard(options, Card.Type.IPO);
+        if (ipo != null) {
+            ipoCount++;
+            return ipo;
+        }
+        
+        // buy eth if we cant do anything else
+        BuyDecision eth = findAndBuyCard(options, Card.Type.ETHEREUM);
+        if (eth != null) {
+            return eth;
         }
 
-        // Prioritize ETHEREUM early to increase buying power.
-        if (ethereumCount < 2) {
-            BuyDecision eth = findAndBuyCard(options, Card.Type.ETHEREUM);
-            if (eth != null) {
-                ethereumCount++;
-                return eth;
-            }
-        }
-
-        // Prioritize EVERGREEN if we don't have many compared to CODE_REVIEW
-        if (cardDrawCount - codeCount <= 1) {
-            // BuyDecision evergreen = findAndBuyCard(options, Card.Type.EVERGREEN_TEST);
-            // if (evergreen != null && evergreenCount < 3) {
-            //     evergreenCount++;
-            //     cardDrawCount++;
-            //     return evergreen;
-            // }
-            BuyDecision ransomware = findAndBuyCard(options, Card.Type.RANSOMWARE);
-            if (ransomware != null) {
-                cardDrawCount++;
-                return ransomware;
-            }
-        }
-        // Buy CODE_REVIEW if available
-        BuyDecision code = findAndBuyCard(options, Card.Type.CODE_REVIEW);
-        if (code != null) {
-            codeCount++;
-            return code;
-        }
         for (Decision d : options) {
             if (d instanceof EndPhaseDecision end) {
                 return end; // dont want to buy anything bad

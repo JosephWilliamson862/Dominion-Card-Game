@@ -19,7 +19,7 @@ public class PlayerComparison {
     private static final int GAMES_PER_SCENARIO = 5000;
     private static final String BIG_MONEY_NAME = "BigMoneyPlayer";
     private static final String AUTOMATED_NAME = "AutomatedPlayer";
-    private static final String AUTOMATED_V2_NAME = "AutomatedPlayerv2";
+    private static final String IPO9000_NAME = "IPO9000_NAME";
     private static final String AUTOMATED_V3_NAME = "AutomatedPlayerv3";
     private static final String IPO_SPAM_NAME = "IPOspam";
 
@@ -59,7 +59,7 @@ public class PlayerComparison {
 
     private static int promptPlayerChoice(Scanner scanner, String prompt) {
         while (true) {
-            System.out.println("Choose player type: 1 = BigMoney, 2 = Automated, 3 = Automated v2, 4 = Automated v3, 5 = IPOspam");
+            System.out.println("Choose player type: 1 = BigMoney, 2 = Automated, 3 = IPO9000, 4 = Automated v3, 5 = IPOspam");
             System.out.print(prompt);
             String input = scanner.nextLine().trim();
             if ("1".equals(input) || "2".equals(input) || "3".equals(input) || "4".equals(input) || "5".equals(input)) {
@@ -73,7 +73,7 @@ public class PlayerComparison {
         return switch (choice) {
             case 1 -> BIG_MONEY_NAME;
             case 2 -> AUTOMATED_NAME;
-            case 3 -> AUTOMATED_V2_NAME;
+            case 3 -> IPO9000_NAME;
             case 4 -> AUTOMATED_V3_NAME;
             case 5 -> IPO_SPAM_NAME;
             default -> throw new IllegalArgumentException("Unsupported choice: " + choice);
@@ -114,8 +114,8 @@ public class PlayerComparison {
         if (AUTOMATED_NAME.equals(playerType)) {
             return new AutomatedPlayer(AUTOMATED_NAME);
         }
-        if (AUTOMATED_V2_NAME.equals(playerType)) {
-            return new AutomatedPlayerv2(AUTOMATED_V2_NAME);
+        if (IPO9000_NAME.equals(playerType)) {
+            return new IPO9000(IPO9000_NAME);
         }
         if (AUTOMATED_V3_NAME.equals(playerType)) {
             return new AutomatedPlayerv3(AUTOMATED_V3_NAME);
