@@ -14,6 +14,11 @@ import edu.brandeis.cosi103a.groupk.player.AutomatedPlayerv3;
 import edu.brandeis.cosi103a.groupk.player.IPOspam;
 
 import java.io.InputStreamReader;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -28,9 +33,57 @@ import java.util.UUID;
  */
 public final class GameHarness {
 
-    private static final String DEFAULT_PLAYER_SERVER_BASE_URL = "http://localhost:8080";
+    /** Azure Container App (player server). Update if the app is recreated. */
+    private static final String CONTAINER_APP_PLAYER_SERVER_URL =
+            "https://teamk-container.bravedune-df5a2c8d.eastus2.azurecontainerapps.io";
+
+    private static final String LOCAL_PLAYER_SERVER_URL = "http://localhost:8080";
+
+    private static final Duration PLAYER_SERVER_PROBE_TIMEOUT = Duration.ofSeconds(30);
+
+    private static String normalizeBaseUrl(String url) {
+        String t = url.trim();
+        return t.endsWith("/") ? t.substring(0, t.length() - 1) : t;
+    }
+
+    /**
+     * Returns true if an HTTP GET to the base URL completes (any status), so TLS + routing + app respond.
+     */
+    private static boolean isDeployedPlayerServerReachable(String baseUrl) {
+        String probeUri = normalizeBaseUrl(baseUrl) + "/";
+        try {
+            HttpClient client = HttpClient.newBuilder()
+                    .connectTimeout(PLAYER_SERVER_PROBE_TIMEOUT)
+                    .build();
+            HttpRequest request = HttpRequest.newBuilder(URI.create(probeUri))
+                    .timeout(PLAYER_SERVER_PROBE_TIMEOUT)
+                    .GET()
+                    .build();
+            client.send(request, HttpResponse.BodyHandlers.discarding());
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * Chooses the player server base URL for {@code network} players: try Container App first, else localhost.
+     */
+    private static String resolvePlayerServerBaseUrl() {
+        String cloud = normalizeBaseUrl(CONTAINER_APP_PLAYER_SERVER_URL);
+        if (isDeployedPlayerServerReachable(cloud)) {
+            return cloud;
+        }
+        System.err.println(
+                "[GameHarness] Container app not reachable at " + cloud + "; falling back to " + LOCAL_PLAYER_SERVER_URL);
+        return LOCAL_PLAYER_SERVER_URL;
+    }
 
     public static void main(String[] args) {
+        System.out.println("[GameHarness] Starting.");
         List<String> configs = new ArrayList<>();
         Scanner console = new Scanner(System.in);
 
@@ -41,10 +94,16 @@ public final class GameHarness {
         for(int i = 0; i < numPlayers; i++) {
             configs.add(getPlayer(console, order[i]));
         }
-        
+
+        String networkPlayerServerBaseUrl = null;
+        if (configs.stream().anyMatch("network"::equals)) {
+            networkPlayerServerBaseUrl = resolvePlayerServerBaseUrl();
+            System.out.println("[GameHarness] Player server base URL for this game: " + networkPlayerServerBaseUrl);
+        }
+
         try {
             // MOVED INSIDE TRY BLOCK: so the IllegalArgumentException is actually caught
-            List<Player> players = initializePlayers(configs);
+            List<Player> players = initializePlayers(configs, networkPlayerServerBaseUrl);
             
             GameResult result = runGame(players);
             if(result != null) {
@@ -97,14 +156,18 @@ public final class GameHarness {
     * "probot3", "ipo", or "network").
      * For "network", assigns a client-generated UUID and builds a {@link NetworkPlayerClient}; the player server
      * creates the backing {@link BigMoneyPlayer} on the first {@code /decide} or {@code /log-event} for that UUID.
+     * If any seat is {@code network}, {@code networkPlayerServerBaseUrl} must be non-null (resolved in {@link #main}
+     * via {@link #resolvePlayerServerBaseUrl()}).
      *
      * @param types the strings indicating the types of players to initialize
+     * @param networkPlayerServerBaseUrl base URL for {@code network} seats, or null when there are no network players
      * @return the list of players to pass to the Engine
      */
-    private static List<Player> initializePlayers(List<String> types) {
+    private static List<Player> initializePlayers(List<String> types, String networkPlayerServerBaseUrl) {
         List<Player> players = new ArrayList<>();
         int counter = 1;
-        String baseUrl = DEFAULT_PLAYER_SERVER_BASE_URL;
+        boolean anyNetwork = types.stream().anyMatch("network"::equals);
+        String baseUrl = anyNetwork ? networkPlayerServerBaseUrl : LOCAL_PLAYER_SERVER_URL;
 
         for (String type : types) {
             String name = type + " " + counter++;
