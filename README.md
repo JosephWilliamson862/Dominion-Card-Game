@@ -41,6 +41,16 @@ mvn -pl automation/core exec:java -Dexec.mainClass=edu.brandeis.cosi103a.groupk.
 
 Network seats use a client-generated `player_uuid`. The server creates an automated **IPO9000** backing player the first time that UUID appears on `/decide` or `/log-event` (no separate registration step).
 
+### Rating automated players
+
+Run `PlayerRatingHarness` to compare two automated players over many games:
+
+```bash
+mvn -pl automation/core exec:java -Dexec.mainClass=edu.brandeis.cosi103a.groupk.harness.PlayerRatingHarness
+```
+
+The harness prompts for two player types, runs 5,000 games with each player going first, and reports win percentages.
+
 ### Player Server HTTP Contract
 
 Payloads use atg-api 2.5.3 JSON/Jackson subtype data for `GameState`, `Decision`, and `Event`.
