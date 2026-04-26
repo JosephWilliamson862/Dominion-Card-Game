@@ -5,6 +5,7 @@ package edu.brandeis.cosi103a.groupk.player;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.common.collect.ImmutableList;
 import edu.brandeis.cosi.atg.decisions.Decision;
+import edu.brandeis.cosi.atg.event.Event;
 import edu.brandeis.cosi.atg.state.GameState;
 
 /**
@@ -15,14 +16,14 @@ public final class DecisionRequest {
 
     private final GameState state;
     private final ImmutableList<Decision> options;
-    private final Object reason;  // Event when atg-api 2.x; optional
+    private final Event reason;
     @JsonProperty("player_uuid")
     private final String playerUuid;
 
     public DecisionRequest(
             @JsonProperty("state") GameState state,
             @JsonProperty("options") ImmutableList<Decision> options,
-            @JsonProperty("reason") Object reason,
+            @JsonProperty("reason") Event reason,
             @JsonProperty("player_uuid") String playerUuid) {
         this.state = state;
         this.options = options;
@@ -38,7 +39,7 @@ public final class DecisionRequest {
         return options;
     }
 
-    public Object getReason() {
+    public Event getReason() {
         return reason;
     }
 

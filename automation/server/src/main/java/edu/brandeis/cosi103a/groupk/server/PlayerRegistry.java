@@ -3,7 +3,7 @@
 package edu.brandeis.cosi103a.groupk.server;
 
 import edu.brandeis.cosi.atg.player.Player;
-import edu.brandeis.cosi103a.groupk.player.BigMoneyPlayer;
+import edu.brandeis.cosi103a.groupk.player.IPO9000;
 
 import java.util.Map;
 import java.util.Optional;
@@ -33,7 +33,7 @@ public final class PlayerRegistry {
     }
 
     /**
-     * Returns the backing player for {@code uuid}, creating a {@link BigMoneyPlayer} on first use.
+     * Returns the backing player for {@code uuid}, creating a {@link IPO9000} on first use.
      * Display name is {@code robot-} plus the first eight hexadecimal digits of the UUID (no dashes).
      */
     public Player getOrCreateRobot(UUID uuid) {
@@ -43,7 +43,7 @@ public final class PlayerRegistry {
         return byUuid.computeIfAbsent(uuid, u -> {
             String hex = u.toString().replace("-", "");
             String displayName = "robot-" + hex.substring(0, 8);
-            return new BigMoneyPlayer(displayName);
+            return new IPO9000(displayName);
         });
     }
 }

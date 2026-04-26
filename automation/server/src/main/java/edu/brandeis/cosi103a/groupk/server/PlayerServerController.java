@@ -44,7 +44,7 @@ public class PlayerServerController {
             Decision decision = player.makeDecision(
                     request.getState(),
                     request.getOptions(),
-                    Optional.empty());
+                    Optional.ofNullable(request.getReason()));
             return ResponseEntity.ok(new DecisionResponse(decision));
         } catch (Exception e) {
             System.err.println("[/decide] Player " + request.getPlayerUuid() + " threw: " + e.getMessage());
