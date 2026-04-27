@@ -1,5 +1,4 @@
 /**
- * Console harness that runs a game of Automation: The Game.
- * See Milestone 1 instructions.md, Story 4.
+ * Harnesses for running Automation: The Game manually and rating automated players.
  */
 package edu.brandeis.cosi103a.groupk.harness;

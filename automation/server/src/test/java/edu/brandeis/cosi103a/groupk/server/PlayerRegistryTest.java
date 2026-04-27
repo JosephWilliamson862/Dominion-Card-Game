@@ -1,10 +1,12 @@
 package edu.brandeis.cosi103a.groupk.server;
 
 import edu.brandeis.cosi.atg.player.Player;
+import edu.brandeis.cosi103a.groupk.player.IPO9000;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 class PlayerRegistryTest {
@@ -16,5 +18,6 @@ class PlayerRegistryTest {
         Player first = registry.getOrCreateRobot(uuid);
         Player second = registry.getOrCreateRobot(uuid);
         assertSame(first, second);
+        assertInstanceOf(IPO9000.class, first);
     }
 }

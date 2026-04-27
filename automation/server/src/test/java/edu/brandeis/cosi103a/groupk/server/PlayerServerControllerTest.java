@@ -1,5 +1,6 @@
 package edu.brandeis.cosi103a.groupk.server;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import edu.brandeis.cosi.atg.decisions.Decision;
@@ -13,14 +14,15 @@ import edu.brandeis.cosi.atg.state.Hand;
 import edu.brandeis.cosi.atg.state.CardStacks;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.brandeis.cosi103a.groupk.player.DecisionRequest;
+import edu.brandeis.cosi103a.groupk.player.DecisionResponse;
 import edu.brandeis.cosi103a.groupk.player.LogEventRequest;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Optional;
@@ -28,7 +30,10 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -52,15 +57,37 @@ public class PlayerServerControllerTest {
     @MockitoBean
     private PlayerRegistry playerRegistry;
 
+    private static final class CapturingPlayer implements Player {
+        private final Decision decision;
+        private final AtomicReference<Optional<Event>> lastReason = new AtomicReference<>();
+
+        private CapturingPlayer(Decision decision) {
+            this.decision = decision;
+        }
+
+        @Override
+        public String getName() {
+            return "Capturing";
+        }
+
+        @Override
+        public Decision makeDecision(GameState state,
+                                     com.google.common.collect.ImmutableList<Decision> opts,
+                                     Optional<Event> reason) {
+            lastReason.set(reason);
+            return decision;
+        }
+
+        @Override
+        public Optional<GameObserver> getObserver() {
+            return Optional.empty();
+        }
+    }
+
     private static GameState minimalState() {
         Hand hand = new Hand(ImmutableList.of(), ImmutableList.of());
         CardStacks stacks = new CardStacks(ImmutableMap.of());
         return new GameState("Test", hand, GameState.TurnPhase.ACTION, 1, 0, 1, stacks);
-    }
-
-    @BeforeEach
-    public void setUp() {
-        // Reset any state if needed
     }
 
     @Test
@@ -126,6 +153,92 @@ public class PlayerServerControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.decision").exists());
+    }
+
+    @Test
+    public void decideForwardsNonNullReasonToBackingPlayer() throws Exception {
+        EndPhaseDecision decision = new EndPhaseDecision(GameState.TurnPhase.ACTION);
+        ImmutableList<Decision> options = ImmutableList.of(decision);
+        CapturingPlayer player = new CapturingPlayer(decision);
+        when(playerRegistry.getOrCreateRobot(REGISTERED_PLAYER_UUID)).thenReturn(player);
+
+        String body = objectMapper.writeValueAsString(
+                new DecisionRequest(minimalState(), options, new EndTurnEvent(), REGISTERED_PLAYER_UUID.toString()));
+
+        mockMvc.perform(post("/decide")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk());
+
+        assertNotNull(player.lastReason.get());
+        assertTrue(player.lastReason.get().isPresent());
+        assertInstanceOf(EndTurnEvent.class, player.lastReason.get().get());
+    }
+
+    @Test
+    public void decideTreatsNullReasonAsEmptyOptional() throws Exception {
+        EndPhaseDecision decision = new EndPhaseDecision(GameState.TurnPhase.ACTION);
+        ImmutableList<Decision> options = ImmutableList.of(decision);
+        CapturingPlayer player = new CapturingPlayer(decision);
+        when(playerRegistry.getOrCreateRobot(REGISTERED_PLAYER_UUID)).thenReturn(player);
+
+        String body = objectMapper.writeValueAsString(
+                new DecisionRequest(minimalState(), options, null, REGISTERED_PLAYER_UUID.toString()));
+
+        mockMvc.perform(post("/decide")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk());
+
+        assertNotNull(player.lastReason.get());
+        assertFalse(player.lastReason.get().isPresent());
+    }
+
+    @Test
+    public void decideTreatsOmittedReasonAsEmptyOptional() throws Exception {
+        EndPhaseDecision decision = new EndPhaseDecision(GameState.TurnPhase.ACTION);
+        ImmutableList<Decision> options = ImmutableList.of(decision);
+        CapturingPlayer player = new CapturingPlayer(decision);
+        when(playerRegistry.getOrCreateRobot(REGISTERED_PLAYER_UUID)).thenReturn(player);
+
+        JsonNode bodyJson = objectMapper.valueToTree(
+                new DecisionRequest(minimalState(), options, null, REGISTERED_PLAYER_UUID.toString()));
+        ((com.fasterxml.jackson.databind.node.ObjectNode) bodyJson).remove("reason");
+
+        mockMvc.perform(post("/decide")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(bodyJson)))
+                .andExpect(status().isOk());
+
+        assertNotNull(player.lastReason.get());
+        assertFalse(player.lastReason.get().isPresent());
+    }
+
+    @Test
+    public void decideJsonRoundTripMatchesPublicContract() throws Exception {
+        EndPhaseDecision decision = new EndPhaseDecision(GameState.TurnPhase.ACTION);
+        ImmutableList<Decision> options = ImmutableList.of(decision);
+        CapturingPlayer player = new CapturingPlayer(decision);
+        when(playerRegistry.getOrCreateRobot(REGISTERED_PLAYER_UUID)).thenReturn(player);
+
+        String requestBody = objectMapper.writeValueAsString(
+                new DecisionRequest(minimalState(), options, new EndTurnEvent(), REGISTERED_PLAYER_UUID.toString()));
+        DecisionRequest decodedRequest = objectMapper.readValue(requestBody, DecisionRequest.class);
+        assertNotNull(decodedRequest.getReason());
+
+        MvcResult result = mockMvc.perform(post("/decide")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.decision").exists())
+                .andReturn();
+
+        DecisionResponse decodedResponse = objectMapper.readValue(
+                result.getResponse().getContentAsString(),
+                DecisionResponse.class);
+        assertNotNull(decodedResponse.getDecision());
+        assertInstanceOf(EndPhaseDecision.class, decodedResponse.getDecision());
     }
 
     @Test

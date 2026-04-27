@@ -1,25 +1,28 @@
 package edu.brandeis.cosi103a.groupk.harness;
 
-import edu.brandeis.cosi103a.groupk.engine.Engine;
-import edu.brandeis.cosi103a.groupk.player.*;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
+import edu.brandeis.cosi103a.groupk.engine.Engine;
+import edu.brandeis.cosi103a.groupk.player.AutomatedPlayer;
+import edu.brandeis.cosi103a.groupk.player.AutomatedPlayerv3;
+import edu.brandeis.cosi103a.groupk.player.BigMoneyPlayer;
+import edu.brandeis.cosi103a.groupk.player.IPO9000;
+import edu.brandeis.cosi103a.groupk.player.IPOspam;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
 /**
- * Compares BigMoneyPlayer against NewAutomatedPlayer by running 200 games
- * (100 with each player going first) and displaying win percentages. Will be useful in the future for
- * testing as we add more players and attempt to improve
+ * Rating harness for automated players. Runs many games with each selected player going first
+ * and reports the resulting win percentages.
  */
-public class PlayerComparison {
-    
+public class PlayerRatingHarness {
+
     private static final int GAMES_PER_SCENARIO = 5000;
     private static final String BIG_MONEY_NAME = "BigMoneyPlayer";
     private static final String AUTOMATED_NAME = "AutomatedPlayer";
-    private static final String IPO9000_NAME = "IPO9000_NAME";
+    private static final String IPO9000_NAME = "IPO9000";
     private static final String AUTOMATED_V3_NAME = "AutomatedPlayerv3";
     private static final String IPO_SPAM_NAME = "IPOspam";
 
@@ -43,7 +46,7 @@ public class PlayerComparison {
                 secondPlayerWins++;
             }
         }
-        
+
         System.out.println("Running " + GAMES_PER_SCENARIO + " games with " + secondPlayerType + " going first...");
         for (int i = 0; i < GAMES_PER_SCENARIO; i++) {
             String winner = runGame(secondPlayerType, firstPlayerType);
@@ -53,7 +56,7 @@ public class PlayerComparison {
                 secondPlayerWins++;
             }
         }
-        
+
         displayResults(firstPlayerType, firstPlayerWins, secondPlayerType, secondPlayerWins);
     }
 
@@ -79,9 +82,10 @@ public class PlayerComparison {
             default -> throw new IllegalArgumentException("Unsupported choice: " + choice);
         };
     }
-    
+
     /**
      * Runs a single game with the specified player going first.
+     *
      * @param firstPlayerType the type of the first player
      * @param secondPlayerType the type of the second player
      * @return the name of the winning player
@@ -91,19 +95,19 @@ public class PlayerComparison {
 
         players.add(createPlayer(firstPlayerType));
         players.add(createPlayer(secondPlayerType));
-        
+
         try {
             Engine engine = new Engine(players);
-            engine.setEventLogger(msg -> {}); // Silent logging
+            engine.setEventLogger(msg -> {});
             GameResult result = engine.play();
-            
+
             if (result != null && !result.playerResults().isEmpty()) {
                 return result.playerResults().get(0).playerName();
             }
         } catch (Exception e) {
             System.err.println("Error during game: " + e.getMessage());
         }
-        
+
         return null;
     }
 
@@ -125,17 +129,17 @@ public class PlayerComparison {
         }
         throw new IllegalArgumentException("Unknown player type: " + playerType);
     }
-    
+
     /**
-     * Displays the comparison results.
+     * Displays the rating results.
      */
     private static void displayResults(String firstPlayerType, int firstPlayerWins,
                                        String secondPlayerType, int secondPlayerWins) {
         int totalGames = GAMES_PER_SCENARIO * 2;
         double firstPlayerPercentage = (firstPlayerWins * 100.0) / totalGames;
         double secondPlayerPercentage = (secondPlayerWins * 100.0) / totalGames;
-        
-        System.out.println("\n=== PLAYER COMPARISON RESULTS ===");
+
+        System.out.println("\n=== PLAYER RATING HARNESS RESULTS ===");
         System.out.println("Total games: " + totalGames);
         System.out.println();
         System.out.println(firstPlayerType + " wins: " + firstPlayerWins + " (" + String.format("%.1f", firstPlayerPercentage) + "%)");

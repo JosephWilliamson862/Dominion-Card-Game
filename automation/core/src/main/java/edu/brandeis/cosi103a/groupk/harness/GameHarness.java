@@ -155,7 +155,7 @@ public final class GameHarness {
     * Initializes players from the given types ("human", "robot", "probot", "probot2",
     * "probot3", "ipo", or "network").
      * For "network", assigns a client-generated UUID and builds a {@link NetworkPlayerClient}; the player server
-     * creates the backing {@link BigMoneyPlayer} on the first {@code /decide} or {@code /log-event} for that UUID.
+     * creates the backing {@link IPO9000} on the first {@code /decide} or {@code /log-event} for that UUID.
      * If any seat is {@code network}, {@code networkPlayerServerBaseUrl} must be non-null (resolved in {@link #main}
      * via {@link #resolvePlayerServerBaseUrl()}).
      *
