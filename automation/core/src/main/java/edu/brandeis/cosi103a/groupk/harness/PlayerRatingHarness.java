@@ -1,148 +1,243 @@
 package edu.brandeis.cosi103a.groupk.harness;
 
+import edu.brandeis.cosi103a.groupk.engine.Engine;
+import edu.brandeis.cosi103a.groupk.player.*;
 import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameResult;
-import edu.brandeis.cosi103a.groupk.engine.Engine;
-import edu.brandeis.cosi103a.groupk.player.AutomatedPlayer;
-import edu.brandeis.cosi103a.groupk.player.AutomatedPlayerv3;
-import edu.brandeis.cosi103a.groupk.player.BigMoneyPlayer;
-import edu.brandeis.cosi103a.groupk.player.IPO9000;
-import edu.brandeis.cosi103a.groupk.player.IPOspam;
+import edu.brandeis.cosi.atg.state.PlayerResult;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
+import java.util.function.Supplier;
 
 /**
- * Rating harness for automated players. Runs many games with each selected player going first
- * and reports the resulting win percentages.
+ * FINAL Player Rating Harness (COMBINED VERSION)
+ *
+ * Features:
+ * - Round-robin matchups (2–4 players)
+ * - Fair exposure (all combinations tested)
+ * - First-player fairness (especially for 2-player games)
+ * - Supports all bots
+ * - Tracks win%, rank, score, rating
  */
 public class PlayerRatingHarness {
 
-    private static final int GAMES_PER_SCENARIO = 5000;
-    private static final String BIG_MONEY_NAME = "BigMoneyPlayer";
-    private static final String AUTOMATED_NAME = "AutomatedPlayer";
-    private static final String IPO9000_NAME = "IPO9000";
-    private static final String AUTOMATED_V3_NAME = "AutomatedPlayerv3";
-    private static final String IPO_SPAM_NAME = "IPOspam";
+    private static final int NUM_GAMES_PER_MATCHUP = 1000;
+    private static final Random RANDOM = new Random();
+
+    /**
+     * Full player pool (ALL bots supported)
+     */
+    private static final Map<Integer, Supplier<Player>> PLAYER_POOL = Map.of(
+            1, () -> new BigMoneyPlayer("BigMoney-BASIC", BigMoneyPlayer.BigMoneyStrategy.BASIC),
+            2, () -> new BigMoneyPlayer("BigMoney-EV", BigMoneyPlayer.BigMoneyStrategy.EXPECTED_VALUE),
+            3, () -> new BigMoneyPlayer("BigMoney-NO_LOSE",
+                    BigMoneyPlayer.BigMoneyStrategy.EXPECTED_VALUE_AND_NO_LOSE_END),
+            4, () -> new IPOspam("IPOspam"),
+            5, () -> new IPO9000("IPO9000"),
+            6, () -> new AutomatedPlayer("AutomatedPlayer"),
+            7, () -> new AutomatedPlayerv3("AutomatedPlayerv3")
+    );
+
+    private static final Map<String, PlayerStats> stats = new HashMap<>();
 
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-        int firstChoice = promptPlayerChoice(scanner, "Select first player (1/2/3/4/5): ");
-        int secondChoice = promptPlayerChoice(scanner, "Select second player (1/2/3/4/5): ");
 
-        String firstPlayerType = playerTypeFromChoice(firstChoice);
-        String secondPlayerType = playerTypeFromChoice(secondChoice);
+        List<Integer> selectedPlayers = promptUserSelection();
 
-        int firstPlayerWins = 0;
-        int secondPlayerWins = 0;
+        System.out.println("\nRunning ROUND-ROBIN simulation...\n");
 
-        System.out.println("Running " + GAMES_PER_SCENARIO + " games with " + firstPlayerType + " going first...");
-        for (int i = 0; i < GAMES_PER_SCENARIO; i++) {
-            String winner = runGame(firstPlayerType, secondPlayerType);
-            if (firstPlayerType.equals(winner)) {
-                firstPlayerWins++;
+        List<List<Integer>> matchups = generateMatchups(selectedPlayers);
+
+        for (List<Integer> matchup : matchups) {
+
+            // 🔥 Special handling for 2-player fairness
+            if (matchup.size() == 2) {
+                runTwoPlayerMatchup(matchup);
             } else {
-                secondPlayerWins++;
+                runMultiPlayerMatchup(matchup);
             }
         }
 
-        System.out.println("Running " + GAMES_PER_SCENARIO + " games with " + secondPlayerType + " going first...");
-        for (int i = 0; i < GAMES_PER_SCENARIO; i++) {
-            String winner = runGame(secondPlayerType, firstPlayerType);
-            if (firstPlayerType.equals(winner)) {
-                firstPlayerWins++;
-            } else {
-                secondPlayerWins++;
-            }
-        }
-
-        displayResults(firstPlayerType, firstPlayerWins, secondPlayerType, secondPlayerWins);
-    }
-
-    private static int promptPlayerChoice(Scanner scanner, String prompt) {
-        while (true) {
-            System.out.println("Choose player type: 1 = BigMoney, 2 = Automated, 3 = IPO9000, 4 = Automated v3, 5 = IPOspam");
-            System.out.print(prompt);
-            String input = scanner.nextLine().trim();
-            if ("1".equals(input) || "2".equals(input) || "3".equals(input) || "4".equals(input) || "5".equals(input)) {
-                return Integer.parseInt(input);
-            }
-            System.out.println("Invalid choice. Please enter 1, 2, 3, 4, or 5.");
-        }
-    }
-
-    private static String playerTypeFromChoice(int choice) {
-        return switch (choice) {
-            case 1 -> BIG_MONEY_NAME;
-            case 2 -> AUTOMATED_NAME;
-            case 3 -> IPO9000_NAME;
-            case 4 -> AUTOMATED_V3_NAME;
-            case 5 -> IPO_SPAM_NAME;
-            default -> throw new IllegalArgumentException("Unsupported choice: " + choice);
-        };
+        printResults();
     }
 
     /**
-     * Runs a single game with the specified player going first.
-     *
-     * @param firstPlayerType the type of the first player
-     * @param secondPlayerType the type of the second player
-     * @return the name of the winning player
+     * Runs 2-player matchups with FIRST-PLAYER BALANCING
      */
-    private static String runGame(String firstPlayerType, String secondPlayerType) {
+    private static void runTwoPlayerMatchup(List<Integer> matchup) {
+
+        int a = matchup.get(0);
+        int b = matchup.get(1);
+
+        for (int i = 0; i < NUM_GAMES_PER_MATCHUP; i++) {
+
+            // A goes first
+            runGame(List.of(a, b));
+
+            // B goes first
+            runGame(List.of(b, a));
+        }
+    }
+
+    /**
+     * Runs 3–4 player matchups (randomized order is sufficient)
+     */
+    private static void runMultiPlayerMatchup(List<Integer> matchup) {
+
+        for (int i = 0; i < NUM_GAMES_PER_MATCHUP; i++) {
+            runGame(matchup);
+        }
+    }
+
+    /**
+     * Runs a single game from player IDs
+     */
+    private static void runGame(List<Integer> ids) {
+
         List<Player> players = new ArrayList<>();
 
-        players.add(createPlayer(firstPlayerType));
-        players.add(createPlayer(secondPlayerType));
+        for (int id : ids) {
+            players.add(PLAYER_POOL.get(id).get());
+        }
+
+        Collections.shuffle(players, RANDOM);
 
         try {
             Engine engine = new Engine(players);
             engine.setEventLogger(msg -> {});
             GameResult result = engine.play();
 
-            if (result != null && !result.playerResults().isEmpty()) {
-                return result.playerResults().get(0).playerName();
+            if (result != null) {
+                record(result);
             }
+
         } catch (Exception e) {
-            System.err.println("Error during game: " + e.getMessage());
+            System.err.println("Game error: " + e.getMessage());
         }
-
-        return null;
-    }
-
-    private static Player createPlayer(String playerType) {
-        if (BIG_MONEY_NAME.equals(playerType)) {
-            return new BigMoneyPlayer(BIG_MONEY_NAME);
-        }
-        if (AUTOMATED_NAME.equals(playerType)) {
-            return new AutomatedPlayer(AUTOMATED_NAME);
-        }
-        if (IPO9000_NAME.equals(playerType)) {
-            return new IPO9000(IPO9000_NAME);
-        }
-        if (AUTOMATED_V3_NAME.equals(playerType)) {
-            return new AutomatedPlayerv3(AUTOMATED_V3_NAME);
-        }
-        if (IPO_SPAM_NAME.equals(playerType)) {
-            return new IPOspam(IPO_SPAM_NAME);
-        }
-        throw new IllegalArgumentException("Unknown player type: " + playerType);
     }
 
     /**
-     * Displays the rating results.
+     * Generate all 2–4 player combinations
      */
-    private static void displayResults(String firstPlayerType, int firstPlayerWins,
-                                       String secondPlayerType, int secondPlayerWins) {
-        int totalGames = GAMES_PER_SCENARIO * 2;
-        double firstPlayerPercentage = (firstPlayerWins * 100.0) / totalGames;
-        double secondPlayerPercentage = (secondPlayerWins * 100.0) / totalGames;
+    private static List<List<Integer>> generateMatchups(List<Integer> players) {
 
-        System.out.println("\n=== PLAYER RATING HARNESS RESULTS ===");
-        System.out.println("Total games: " + totalGames);
-        System.out.println();
-        System.out.println(firstPlayerType + " wins: " + firstPlayerWins + " (" + String.format("%.1f", firstPlayerPercentage) + "%)");
-        System.out.println(secondPlayerType + " wins: " + secondPlayerWins + " (" + String.format("%.1f", secondPlayerPercentage) + "%)");
+        List<List<Integer>> matchups = new ArrayList<>();
+        int n = players.size();
+
+        // 2-player
+        for (int i = 0; i < n; i++)
+            for (int j = i + 1; j < n; j++)
+                matchups.add(List.of(players.get(i), players.get(j)));
+
+        // 3-player
+        for (int i = 0; i < n; i++)
+            for (int j = i + 1; j < n; j++)
+                for (int k = j + 1; k < n; k++)
+                    matchups.add(List.of(players.get(i), players.get(j), players.get(k)));
+
+        // 4-player
+        for (int i = 0; i < n; i++)
+            for (int j = i + 1; j < n; j++)
+                for (int k = j + 1; k < n; k++)
+                    for (int l = k + 1; l < n; l++)
+                        matchups.add(List.of(players.get(i), players.get(j), players.get(k), players.get(l)));
+
+        return matchups;
+    }
+
+    /**
+     * User selection
+     */
+    private static List<Integer> promptUserSelection() {
+
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.println("Select players to include:");
+
+        for (Map.Entry<Integer, Supplier<Player>> entry : PLAYER_POOL.entrySet()) {
+            System.out.println(entry.getKey() + ": " +
+                    entry.getValue().get().getName());
+        }
+
+        System.out.println("Enter numbers separated by space:");
+
+        String[] input = scanner.nextLine().trim().split("\\s+");
+
+        Set<Integer> selected = new LinkedHashSet<>();
+
+        for (String s : input) {
+            try {
+                int val = Integer.parseInt(s);
+                if (PLAYER_POOL.containsKey(val)) {
+                    selected.add(val);
+                }
+            } catch (NumberFormatException ignored) {}
+        }
+
+        if (selected.size() < 2) {
+            throw new IllegalArgumentException("Must select at least 2 players.");
+        }
+
+        return new ArrayList<>(selected);
+    }
+
+    /**
+     * Record stats
+     */
+    private static void record(GameResult result) {
+
+        List<PlayerResult> results = result.playerResults();
+
+        for (int i = 0; i < results.size(); i++) {
+
+            PlayerResult pr = results.get(i);
+            String name = pr.playerName();
+
+            stats.putIfAbsent(name, new PlayerStats());
+            PlayerStats s = stats.get(name);
+
+            s.games++;
+            s.totalRank += (i + 1);
+            s.totalScore += pr.score();
+
+            if (i == 0) {
+                s.wins++;
+            }
+        }
+    }
+
+    /**
+     * Print results
+     */
+    private static void printResults() {
+
+        System.out.println("\n=== PLAYER RATINGS ===\n");
+
+        System.out.printf("%-20s %-10s %-10s %-10s %-10s\n",
+                "Player", "Win%", "AvgRank", "AvgScore", "Rating");
+
+        System.out.println("----------------------------------------------------------------");
+
+        for (Map.Entry<String, PlayerStats> entry : stats.entrySet()) {
+
+            String name = entry.getKey();
+            PlayerStats s = entry.getValue();
+
+            double winRate = 100.0 * s.wins / s.games;
+            double avgRank = (double) s.totalRank / s.games;
+            double avgScore = (double) s.totalScore / s.games;
+
+            double rating = (4 - avgRank) + (avgScore / 25.0);
+
+            System.out.printf("%-20s %-10.2f %-10.2f %-10.2f %-10.2f\n",
+                    name, winRate, avgRank, avgScore, rating);
+        }
+    }
+
+    private static class PlayerStats {
+        int games = 0;
+        int wins = 0;
+        int totalRank = 0;
+        int totalScore = 0;
     }
 }
