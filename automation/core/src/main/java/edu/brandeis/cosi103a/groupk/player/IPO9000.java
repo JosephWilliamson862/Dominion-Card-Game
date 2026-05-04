@@ -4,6 +4,8 @@ import com.google.common.collect.ImmutableList;
 import java.util.Arrays;
 import java.util.Optional;
 
+
+
 import edu.brandeis.cosi.atg.cards.Card;
 import edu.brandeis.cosi.atg.decisions.BuyDecision;
 import edu.brandeis.cosi.atg.decisions.ChooseEffectDecision;
@@ -15,6 +17,8 @@ import edu.brandeis.cosi.atg.player.Player;
 import edu.brandeis.cosi.atg.state.GameState;
 import edu.brandeis.cosi.atg.decisions.PlayCardDecision;
 import edu.brandeis.cosi.atg.decisions.EndPhaseDecision;
+
+
 
 /**
  * Automated {@link Player} that adapts
@@ -37,10 +41,13 @@ public final class IPO9000 implements Player {
 
     private final String name;
     private int frameworkCount;
-    private int bugsGiven;
     private GameObserver observer;
     private int testCount;
     private int ipoCount;
+    private boolean ipoExists = false;
+    private boolean inFallbackMode = false;
+    private Player fallback;
+
 
     /**
      * Creates a NewAutomatedPlayer with the given name.
@@ -89,6 +96,36 @@ public final class IPO9000 implements Player {
             throw new IllegalStateException("No options");
         }
 
+        // If we've already switched to fallback mode, delegate all future decisions.
+        if (inFallbackMode) {
+            return fallback.makeDecision(state, options, reason);
+        }
+
+        if (!ipoExists) {
+                // Detect condition: we see a DAILY_SCRUM play option or EVERGREEN_TEST buy option
+                // while IPO buy is not present -> switch to fallback (AutomatedPlayerv3) and delegate.
+                boolean seesDailyScrum = false;
+                boolean seesEvergreen = false;
+                boolean seesIpo = false;
+            for (Decision d : options) {
+                if (d instanceof BuyDecision buy) {
+                    if (buy.cardType() == Card.Type.EVERGREEN_TEST) {
+                        seesEvergreen = true;
+                    } else if (buy.cardType() == Card.Type.DAILY_SCRUM) {
+                        seesDailyScrum = true;
+                    } else if (buy.cardType() == Card.Type.IPO) {
+                        seesIpo = true;
+                        ipoExists = true; // if we see IPO as a buy option even once, we know it exists and won't switch to fallback
+                    }
+                }
+            }
+            if ((seesDailyScrum || seesEvergreen) && !seesIpo) {
+            inFallbackMode = true;
+            fallback = new AutomatedPlayerv3(name + "-fallback", observer);
+            return fallback.makeDecision(state, options, reason);
+            }
+        }
+        
         return decision(options);
     }
 
@@ -236,7 +273,7 @@ public final class IPO9000 implements Player {
     private BuyDecision buyFramework(ImmutableList<Decision> options) {
         long frameworkLeft = countCardType(options, Card.Type.FRAMEWORK);
 
-        if (frameworkLeft == 1 && frameworkCount < 4 && bugsGiven > 7) {
+        if (frameworkLeft == 1 && frameworkCount < 4) {
             return findAndBuyCard(options, Card.Type.MODULE, Card.Type.METHOD);
         } else {
             // buy frameworks if not "losing"
